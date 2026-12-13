@@ -9,7 +9,7 @@ from app.db import get_db
 from app.models import User
 from app.security import decode_token
 
-bearer = HTTPBearer(auto_error=False)
+bearer = HTTPBearer(auto_error=False, bearerFormat="JWT", description="Token from POST /api/auth/login")
 
 
 def current_user(cred: HTTPAuthorizationCredentials | None = Depends(bearer), db: Session = Depends(get_db)) -> User:

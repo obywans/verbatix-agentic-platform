@@ -17,7 +17,7 @@ class McpError(Exception):
 
 
 def check_command(command: str) -> None:
-    name = command.rsplit("/", 1)[-1]
+    name = command.replace("\\", "/").rsplit("/", 1)[-1].removesuffix(".exe")
     if name not in get_settings().mcp_commands:
         raise McpError(f"command '{name}' is not in MCP_ALLOWED_COMMANDS")
     if shutil.which(command) is None:
