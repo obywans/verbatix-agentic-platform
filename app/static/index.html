@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verbatix Agentic Platform</title>
+<style>
+  :root { --bg:#0f1419; --card:#1a212b; --line:#2a3441; --txt:#e6edf3; --mut:#8b98a8; --ok:#3fb950; --bad:#f85149; --warn:#d29922; --acc:#58a6ff; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif; background:var(--bg); color:var(--txt); }
+  header { display:flex; align-items:center; gap:16px; padding:12px 24px; border-bottom:1px solid var(--line); }
+  header h1 { font-size:16px; margin:0; flex:1; }
+  main { padding:20px 24px; max-width:1280px; margin:0 auto; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin-bottom:20px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:12px 14px; }
+  .card .n { font-size:24px; font-weight:600; } .card .l { color:var(--mut); font-size:12px; }
+  section { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:14px 16px; margin-bottom:16px; }
+  h2 { font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--mut); margin:0 0 10px; }
+  table { width:100%; border-collapse:collapse; } th,td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--mut); font-weight:500; font-size:12px; } tr.click { cursor:pointer; } tr.click:hover { background:#202a36; }
+  .pill { padding:1px 8px; border-radius:10px; font-size:12px; background:#2a3441; }
+  .succeeded,.approved,.ok,.done { color:var(--ok); } .failed,.timed_out,.rejected,.denied,.error { color:var(--bad); } .waiting_approval,.pending,.running,.queued { color:var(--warn); }
+  button { background:var(--acc); color:#04121f; border:0; border-radius:6px; padding:5px 12px; font-weight:600; cursor:pointer; }
+  button.no { background:var(--bad); color:#fff; } button.ghost { background:transparent; color:var(--txt); border:1px solid var(--line); }
+  input, select, textarea { background:#0f1419; color:var(--txt); border:1px solid var(--line); border-radius:6px; padding:6px 8px; font:inherit; }
+  textarea { width:100%; min-height:60px; } .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:8px; }
+  pre { margin:0; white-space:pre-wrap; word-break:break-word; font:12px ui-monospace,Menlo,monospace; max-height:140px; overflow:auto; }
+  #login { max-width:340px; margin:12vh auto; } #login input { width:100%; margin-bottom:8px; } .msg { color:var(--bad); min-height:18px; }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:16px; } @media (max-width:900px) { .two { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<div id="login" class="card" hidden>
+  <h2>Sign in</h2>
+  <input id="email" type="email" placeholder="email" autocomplete="username">
+  <input id="password" type="password" placeholder="password" autocomplete="current-password">
+  <button id="go">Sign in</button> <div class="msg" id="loginmsg"></div>
+</div>
+<div id="app" hidden>
+  <header><h1>Verbatix Agentic Platform</h1><span id="who" class="pill"></span><a href="/docs" style="color:var(--acc)">API docs</a><button class="ghost" id="logout">Sign out</button></header>
+  <main>
+    <div class="grid" id="cards"></div>
+    <div class="two">
+      <section><h2>Pending approvals</h2><div id="approvals"></div></section>
+      <section><h2>Run an agent</h2>
+        <div class="row"><select id="agentsel"></select><button id="runbtn">Run</button><span class="msg" id="runmsg"></span></div>
+        <textarea id="runinput" placeholder="Task for the agent"></textarea>
+      </section>
+    </div>
+    <section><h2>Recent runs (click a row for the execution log)</h2><div id="runs"></div></section>
+    <section id="detail" hidden><h2 id="detailtitle">Execution log</h2><div id="events"></div></section>
+    <div class="two">
+      <section><h2>Evaluations</h2><div id="evals"></div></section>
+      <section><h2>Tool calls</h2><div id="tools"></div></section>
+    </div>
+  </main>
+</div>
+<script src="/app.js"></script>
+</body>
+</html>
