@@ -70,6 +70,78 @@ alembic upgrade head
 uvicorn app.main:app --reload
 ```
 
+## Run on Windows, macOS and Linux
+
+The platform runs in Docker on every desktop system. Install Docker Desktop (Windows, macOS) or Docker Engine (Linux). The image supports `linux/amd64` and `linux/arm64`, so it runs on Intel, AMD and Apple Silicon machines.
+
+Use the published image (no build step):
+
+```bash
+# Linux, macOS, Git Bash
+git clone https://github.com/obywans/verbatix-agentic-platform.git && cd verbatix-agentic-platform
+cp .env.example .env    # set POSTGRES_PASSWORD, SECRET_KEY, BOOTSTRAP_ADMIN_* to real values
+docker compose -f docker-compose.image.yml up -d --wait
+curl http://localhost:8000/health
+```
+
+```powershell
+# Windows PowerShell
+git clone https://github.com/obywans/verbatix-agentic-platform.git; cd verbatix-agentic-platform
+Copy-Item .env.example .env    # set POSTGRES_PASSWORD, SECRET_KEY, BOOTSTRAP_ADMIN_* to real values
+docker compose -f docker-compose.image.yml up -d --wait
+Invoke-RestMethod http://localhost:8000/health
+```
+
+To build the image yourself, use `docker compose up -d --build --wait` as shown above. The published image appears after the owner pushes a release tag.
+
+Run from source (needs Python 3.12 and PostgreSQL 16 with pgvector):
+
+```bash
+# Linux, macOS
+python3.12 -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"
+```
+
+```powershell
+# Windows PowerShell
+py -3.12 -m venv .venv; .venv\Scripts\Activate.ps1
+pip install -e ".[dev]"
+```
+
+Then copy `.env.example` to `.env`, edit the values, run `alembic upgrade head` and `uvicorn app.main:app`. The CI workflow installs the package and runs lint and an import check on Ubuntu, Windows and macOS. The full test suite runs on Ubuntu only.
+
+## AI platforms
+
+Two ways connect an AI platform to the API.
+
+**MCP server (stdio).** The package `verbatix_agents_mcp` is a thin client of the REST API. Install it next to the API source and set the API address and credentials in the client configuration:
+
+```bash
+pip install -e ".[mcp]"    # adds the console script verbatix-agents-mcp
+```
+
+```json
+{
+  "mcpServers": {
+    "verbatix-agents": {
+      "command": "verbatix-agents-mcp",
+      "args": [],
+      "env": {
+        "VERBATIX_API_URL": "http://localhost:8000",
+        "VERBATIX_API_EMAIL": "operator@example.com",
+        "VERBATIX_API_PASSWORD": "<password>"
+      }
+    }
+  }
+}
+```
+
+Use `VERBATIX_API_TOKEN` (a Bearer token from `POST /api/auth/login`) instead of email and password if you prefer. Use the full path to the script if it is not on the `PATH` of the client (Windows: `.venv\Scripts\verbatix-agents-mcp.exe`). The role of that user limits every tool: a viewer cannot start runs. Create a dedicated user for the AI client.
+
+Tools: `list_agents`, `get_agent`, `run_agent`, `get_run`, `list_run_events`, `list_runs`, `list_workflows`, `run_workflow`, `get_workflow_run`, `list_collections`, `search_documents`, `list_pending_approvals`, `get_eval_results`.
+
+**OpenAPI.** The API serves its specification at `/openapi.json`. Any platform that imports OpenAPI actions or HTTP tools can use it. See [docs/AI_PLATFORMS.md](docs/AI_PLATFORMS.md).
+
 ## Providers
 
 | Provider | Value | Notes |
@@ -113,6 +185,7 @@ Tests run against real PostgreSQL with pgvector (schema built by the Alembic mig
 - Passwords use bcrypt, tokens are HS256 JWTs. The role is read from the database on every request.
 - An admin who registers an MCP stdio server chooses a command that runs as the API user (for example `python -c ...`). Keep `MCP_ALLOWED_COMMANDS` tight and give the admin role to few people. Third-party MCP tools default to `requires_approval=true`.
 - `http_get` has no private-address filter beyond the domain allowlist. Do not allowlist a domain that resolves to an internal address.
+- The MCP server cannot decide approvals, create or delete agents, manage users or MCP servers, or change tool flags. An AI client can start runs and read data only. Human approval steps stay with humans in the UI or the REST API. The server never prints the password or token. Details: [docs/AI_PLATFORMS.md](docs/AI_PLATFORMS.md).
 - All UI output is written with `textContent`, so agent and tool output cannot inject markup.
 
 ## Known limitations
@@ -122,6 +195,8 @@ Tests run against real PostgreSQL with pgvector (schema built by the Alembic mig
 - A call to a tool outside an agent's allowlist, caused by a real model, was **not** observed: the models only used the tools they were offered. That denial is covered by tests and the deterministic test provider; real models did cause denials for a domain outside the allowlist and a collection outside the grant.
 - MCP was verified against the server in this repo, using the real protocol through the official SDK. It was not run against a third-party reference server.
 - MCP transport is stdio only. There is no connection pooling.
+- The MCP server of this repo (`verbatix_agents_mcp`) has no hosted endpoint: it runs on the machine of the AI client and needs network access to the API. It was tested only with the official Python SDK client, not with a specific AI product. A client that starts a run cannot approve it: runs with approval gates stay in `waiting_approval` until a human decides.
+- The multi-architecture image workflow and the Windows and macOS CI jobs were written but not run before the release. The image was built and run on arm64 only.
 - Execution uses an in-process thread pool: single API instance only. A hard crash marks in-flight runs and workflows as failed (`interrupted by server restart`); workflows can then be resumed. A graceful stop waits for in-flight work.
 - The time limit is checked between steps and after each model reply. A tool call already in progress is bounded only by its own timeout (`http_get`, MCP).
 - Token usage is counted, not priced. The test provider reports word counts, not tokens.

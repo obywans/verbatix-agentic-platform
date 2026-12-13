@@ -2,6 +2,22 @@
 
 Versioning follows Semantic Versioning. Each release lists what changed and what was verified.
 
+## 0.2.0 - 2026-12-14
+
+### Added
+
+- MCP server (`verbatix_agents_mcp`, console script `verbatix-agents-mcp`, optional extra `[mcp]`): stdio transport, 13 tools, thin client of the REST API. It does not expose approval decisions or administration.
+- Workflow `publish-image.yml`: multi-architecture image (`linux/amd64`, `linux/arm64`) to `ghcr.io/obywans/verbatix-agentic-platform` on version tags.
+- `docker-compose.image.yml`: the same stack with the published image.
+- CI job `portability`: install, ruff and an import and OpenAPI smoke test on Ubuntu, Windows and macOS.
+- `docs/AI_PLATFORMS.md`, README sections "Run on Windows, macOS and Linux" and "AI platforms", `scripts/verify_mcp.py`.
+- 15 tests for the MCP server (in-memory MCP client against the real app and PostgreSQL).
+
+### Changed
+
+- OpenAPI: description and `bearerFormat: JWT` on the Bearer scheme.
+- The MCP client allowlist check accepts Windows paths and `.exe` names.
+
 ## 0.1.3 - 2026-12-14
 
 ### Documentation

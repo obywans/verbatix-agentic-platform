@@ -801,3 +801,63 @@ The sections above were written before the repository existed on GitHub, so the 
 | CI | push | success | 2026-12-13 23:05:16 UTC | e45feab | 49176488481 |
 
 This update records only the workflow outcome. It does not repeat the local checks above, and it does not change them.
+
+## MCP server and platform packaging (2026-12-14)
+
+### Tests and lint
+
+```
+$ ruff check .
+All checks passed!
+$ pytest -q        # PostgreSQL 16 + pgvector in Docker, real app, real migrations
+80 passed in 26.47s
+```
+
+80 tests: 65 from 0.1.x and 15 new ones in `tests/test_mcp_server.py`. The new tests start an in-memory MCP client (`mcp.client.Client`) against the real FastAPI app (httpx ASGI transport) and the real test database. They cover all 13 tools, the tool list (no approval or administration tool), a bad token, missing credentials, login with email and password (and a wrong password that does not appear in the error), re-login after a rejected token, a 403 for a viewer, three 404 cases, schema rejection of bad arguments, an unreachable API, a pending approval that stays untouched, and `/openapi.json` (title, description, version, Bearer scheme, summaries).
+
+### Real MCP check over stdio
+
+Stack: `docker compose` with project name `verbatix-agents-mcp-check`, host port 18002, a fresh database volume. The API ran with `ENABLE_TEST_PROVIDER=true`: the agent used the **deterministic test provider, not a language model**. This check proves the MCP transport and the tool calls. It does not prove anything about model quality. The image was built and run on arm64 (the local architecture).
+
+```
+export POSTGRES_USER=verbatix POSTGRES_PASSWORD=<random> POSTGRES_DB=verbatix API_PORT=18002
+docker compose -p verbatix-agents-mcp-check -f docker-compose.yml -f <override: ENABLE_TEST_PROVIDER, SECRET_KEY, BOOTSTRAP_ADMIN_*> up -d --build
+curl localhost:18002/health                       # {"status":"ok"}
+VERBATIX_API_URL=http://localhost:18002 VERBATIX_API_EMAIL=mcpcheck@example.com VERBATIX_API_PASSWORD=<random> python scripts/verify_mcp.py
+docker compose -p verbatix-agents-mcp-check -f docker-compose.yml -f <override> down -v
+```
+
+Output of `scripts/verify_mcp.py` (the script starts the console script `verbatix-agents-mcp` as a subprocess and talks to it with the SDK stdio client; HTTP log lines removed, long lines cut at 300 characters by the script):
+
+```
+{"status":"ok"}
+Tool 'get_run' failed: 'Error executing tool get_run: not found: run not found'
+REST setup: create agent -> 201
+initialize -> verbatix-agents protocol 2025-11-25
+list_tools -> 13 tools: get_agent, get_eval_results, get_run, get_workflow_run, list_agents, list_collections, list_pending_approvals, list_run_events, list_runs, list_workflows, run_agent, run_workflow, search_documents
+call_tool list_agents({}) -> is_error=False [{"name": "mcp-check", "instructions": "Be useful.", "provider": "test", "model": "scripted", "allowed_tools": ["calculator"], "allowed_collections": [], "max_steps": 8, "timeout_seconds": 120, "id": 1}]
+call_tool run_agent({"agent_id": 1, "input": "CALL calculator {\"expression\": \"6*7\"}"}) -> is_error=False {"id": 1, "agent_id": 1, "input": "CALL calculator {\"expression\": \"6*7\"}", "status": "running", "output": null, "error": null, "steps_taken": 1, "tokens_in": 4, "tokens_out": 5, "active_seconds": 0.0, "attempt": 1, "workflow_run_id": null, "step_key": null, "created_at": "2026-12-13T23:57:21.960
+call_tool get_run({"run_id": 1}) -> is_error=False {"id": 1, "agent_id": 1, "input": "CALL calculator {\"expression\": \"6*7\"}", "status": "running", "output": null, "error": null, "steps_taken": 2, "tokens_in": 8, "tokens_out": 10, "active_seconds": 0.0, "attempt": 1, "workflow_run_id": null, "step_key": null, "created_at": "2026-12-13T23:57:21.96
+call_tool get_run({"run_id": 1}) -> is_error=False {"id": 1, "agent_id": 1, "input": "CALL calculator {\"expression\": \"6*7\"}", "status": "succeeded", "output": "RESULT: 42", "error": null, "steps_taken": 2, "tokens_in": 8, "tokens_out": 10, "active_seconds": 0.010963164000713732, "attempt": 1, "workflow_run_id": null, "step_key": null, "created_a
+call_tool list_run_events({"run_id": 1}) -> is_error=False [{"id": 1, "run_id": 1, "seq": 1, "type": "llm_call", "tool_name": null, "status": "ok", "input": "1 messages", "output": "Plan: call the requested tools, then report.", "latency_ms": 0.10470999950484838, "tokens_in": 4, "tokens_out": 5, "created_at": "2026-12-13T23:57:21.968228Z"}, {"id": 2, "run_i
+call_tool list_pending_approvals({}) -> is_error=False []
+call_tool get_run({"run_id": 999999}) -> is_error=True Error executing tool get_run: not found: run not found
+OK
+```
+
+`docker compose down -v` removed only the containers, network and volume of the project `verbatix-agents-mcp-check`.
+
+### Portability checks
+
+- Dependency resolution with wheels only (`uv pip compile pyproject.toml --extra mcp --python-platform aarch64-unknown-linux-gnu --no-build`, same for `x86_64-unknown-linux-gnu`) succeeded for both platforms. It selected binary wheels for `onnxruntime 1.32.0`, `numpy 2.5.5`, `tokenizers 0.23.3`, `bcrypt 5.1.0`, `psycopg-binary 3.3.10` and `pillow 13.0.0`. No package needs a compiler in the image.
+- The base image `python:3.12-slim` is a multi-architecture image. The Dockerfile has no architecture-specific instruction.
+- The baked embedding model (`BAAI/bge-small-en-v1.5`) is an ONNX file downloaded by fastembed. The file does not depend on the CPU architecture; `onnxruntime` chooses the runtime at start-up. I did not download the model on an amd64 machine.
+- Code review for OS neutrality: no `/tmp`, `os.path`, `subprocess` or shell calls in `app/`. Static files use `pathlib`. One fix: the MCP command allowlist now accepts Windows paths and `.exe` names. The repo has no shell scripts, so I added no `.gitattributes`.
+- CI smoke command (import, OpenAPI build and MCP server build with an unreachable database URL) ran locally and printed `0.2.0 31 paths`.
+
+### Not verified
+
+- The workflow `publish-image.yml` and the `portability` job have not run on GitHub. YAML syntax was parsed locally only. The `linux/amd64` image was not built or run (arm64 host, no emulation run).
+- No test ran on Windows or macOS CI. The local machine is macOS (arm64); the test suite and the real check ran here only.
+- The MCP server was tested with the official SDK client only, not with a specific AI product.
+- The full test suite needs `python` on the `PATH` for the MCP client tests that start the demo server (existing behaviour; 3 of the old tests fail without an activated virtual environment).
