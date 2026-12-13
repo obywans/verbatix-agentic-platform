@@ -36,7 +36,7 @@ async def lifespan(_: FastAPI):
     yield
 
 
-app = FastAPI(title="Verbatix Agentic Platform", version="0.1.0", lifespan=lifespan)
+app = FastAPI(title="Verbatix Agentic Platform", version="0.1.1", lifespan=lifespan)
 
 
 @app.middleware("http")

@@ -2,6 +2,12 @@
 
 Versioning follows Semantic Versioning. Each release lists what changed and what was verified.
 
+## 0.1.1 - 2026-12-14
+
+### Fixed
+
+- The README limitations no longer say the GitHub Actions workflow was never run; it has run (ruff, migrations check, pytest).
+
 ## 0.1.0 - 2026-12-13
 - First release: agents with tool and collection allowlists, tool registry with JSON Schema validation (http_get, doc_search, calculator, MCP client over stdio), pgvector RAG with local fastembed embeddings and citations, tool-calling loop with step and time limits, Anthropic and Ollama provider adapters, workflows with retries, exponential backoff, timeouts and resume, human approval for tools and steps, execution logs, evals with metrics, JWT roles (admin, operator, approver, viewer), dashboard, Docker Compose, Alembic migration, JSON logging.
 - Product name: Verbatix Agentic AI Platform (package `verbatix-agentic-platform`).
