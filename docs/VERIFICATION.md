@@ -30,7 +30,7 @@ The product was renamed to "Verbatix Agentic AI Platform" before this run. All s
 | **Multi-agent workflow with a human approval step, real models** | **observed** (all three models); answer quality varies |
 | Anthropic adapter against the live service | **NOT verified** (no key); wire format tested against fakes only |
 | MCP against a third-party reference server | **NOT verified** |
-| GitHub Actions workflow | **NOT run** (no remote by instruction); YAML only |
+| GitHub Actions workflow | Not run when this document was written (no remote). It ran later on GitHub: see "Update 2026-12-14" at the end |
 | Multiple API replicas | **NOT verified**; single instance only |
 
 Agent behaviour in the stack checks marked TEST PROVIDER comes from the deterministic test provider, which is not a language model. The runs in the section "End-to-end with a local model" use real models; everything in them is real model output.
@@ -779,7 +779,7 @@ final: ('succeeded', None, [('slow', 'succeeded', 2, 'slow step finished'), ('af
 - **A tool call outside the agent's allowlist caused by a real model.** Not observed; covered by tests and the test provider.
 - **Citations in the final answer text** of a real model: only in the tool output.
 - **Third-party MCP reference server.** The environment blocked running an unreviewed package fetched from the npm registry, so I did not run one. The MCP client was verified against the in-repo server (`app/mcp_demo_server.py`) over the real MCP protocol with the official SDK.
-- GitHub Actions, multi-replica operation, load behaviour and token cost in currency were not tested.
+- Multi-replica operation, load behaviour and token cost in currency were not tested. GitHub Actions had not run when this document was written; it ran later: see "Update 2026-12-14" at the end.
 
 ## Defects found and fixed during verification
 
@@ -788,3 +788,16 @@ final: ('succeeded', None, [('slow', 'succeeded', 2, 'slow step finished'), ('af
 - A rejected workflow step could be re-run without approval through `/resume`; resume now asks for approval again (test: `test_resume_after_rejected_gate_asks_again`).
 - Workflow runs left in `running` after a crash could never be resumed; start-up recovery now marks them `failed` (test and kill -9 check above).
 - Approval endpoint returned a detached ORM object (500); it now re-reads the record.
+
+## Update 2026-12-14: GitHub Actions
+
+The sections above were written before the repository existed on GitHub, so the workflow in `.github/workflows/ci.yml` had not run. The repository has been public since 2026-12-13. The workflow runs on every push. Result read from the GitHub Actions run list on 2026-12-14: 4 of 4 runs finished with `success`.
+
+| Workflow | Event | Result | Started | Commit | Run id |
+|---|---|---|---|---|---|
+| CI | push | success | 2026-12-13 21:15:20 UTC | b8199a0 | 49164823936 |
+| CI | push | success | 2026-12-13 21:15:20 UTC | b8199a0 | 49164823580 |
+| CI | push | success | 2026-12-13 23:05:14 UTC | e45feab | 49176485312 |
+| CI | push | success | 2026-12-13 23:05:16 UTC | e45feab | 49176488481 |
+
+This update records only the workflow outcome. It does not repeat the local checks above, and it does not change them.
