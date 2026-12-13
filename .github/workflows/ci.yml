@@ -33,3 +33,23 @@ jobs:
       - run: ruff check .
       - run: alembic upgrade head && alembic check && alembic downgrade base
       - run: pytest -q
+  portability:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    env:
+      # Harmless values: the import and the OpenAPI build open no database connection.
+      DATABASE_URL: postgresql+psycopg://x:x@localhost:5432/x
+      SECRET_KEY: ci-only-secret-key-0123456789abcdef0123456789
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e ".[dev]"
+      - run: ruff check .
+      - name: Import and OpenAPI smoke test (no database)
+        run: python -c "from app.main import app; from verbatix_agents_mcp.server import build_server; o = app.openapi(); build_server(); print(o['info']['version'], len(o['paths']), 'paths')"

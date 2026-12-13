@@ -1,0 +1,35 @@
+# Same stack as docker-compose.yml, but the API runs the published image instead of building it.
+# Use: docker compose -f docker-compose.image.yml up -d
+# Pin a version with: VERBATIX_IMAGE=ghcr.io/obywans/verbatix-agentic-platform:0.2.0
+name: verbatix-agentic-platform
+
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    image: ${VERBATIX_IMAGE:-ghcr.io/obywans/verbatix-agentic-platform:latest}
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "${API_PORT:-8000}:8000"
+
+volumes:
+  pgdata:
