@@ -129,3 +129,7 @@ Tests run against real PostgreSQL with pgvector (schema built by the Alembic mig
 - Authorization is per collection, not per document. Tokens cannot be revoked before they expire.
 - The UI is minimal: it monitors, approves and starts runs. Agents, workflows and eval cases are managed through the API.
 - The GitHub Actions workflow (ruff, migrations check, pytest) has run on GitHub after the first push. `docs/VERIFICATION.md` records the state before that push.
+
+## Contact
+
+obywans@gmail.com

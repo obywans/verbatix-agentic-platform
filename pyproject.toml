@@ -3,7 +3,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-authors = [{ name = "Hudisteanu Marius" }]
+authors = [{ name = "Hudisteanu Marius", email = "obywans@gmail.com" }]
 license = { text = "MIT" }
 name = "verbatix-agentic-platform"
 version = "0.1.3"
