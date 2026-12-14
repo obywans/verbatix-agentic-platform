@@ -121,12 +121,12 @@ Checked on 2026-12-14 for version 0.2.0. The CI results come from GitHub Actions
 | macOS (GitHub Actions) | Install, ruff, OpenAPI smoke test, no database | Pass |
 | macOS arm64 (local) | Full test suite, Docker Compose stack, MCP server over stdio | Pass |
 | Docker image, linux/amd64 and linux/arm64 | Built and published to ghcr.io by CI. The manifest was read without a login. | Pass |
+| Docker image, linux/amd64, run on an x86_64 Ubuntu 26.04 host | Pulled from ghcr.io and started with docker-compose.image.yml: health, OpenAPI version, login, wrong password, protected route with and without token, MCP SDK import | Pass |
 
 Not verified:
 
 - Docker Desktop on Windows, and a native run of the application on Windows.
 - The full test suite on Windows and macOS in CI.
-- Running the linux/amd64 image. CI builds it, but only the arm64 image was run.
 - The MCP server with any client other than the official MCP SDK client.
 
 ## AI platforms

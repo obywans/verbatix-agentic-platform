@@ -880,3 +880,23 @@ Reading of the output:
 - Question 1: all 5 runs searched successfully and all 5 answers contained the fact. In 3 of the 5 runs the model passed a `collection` argument. Before the change, the first version of this check gave 0 of 5 for this question (section "End-to-end with a local model").
 - Question 2: 2 of 5 runs searched. In 3 runs the model did not call the tool, so the change does not help there. The model chooses not to call the tool; the platform does not prevent it.
 - The comparison uses an older run made with different agent instructions. Treat it as an indication, not as a measurement.
+
+## Image check on an x86_64 host (2026-12-14)
+
+Host: Ubuntu 26.04 LTS, x86_64, 4 cores, Docker 29.10 with Compose 5.8, separate from the development Mac (arm64). The check pulled the published image `ghcr.io/obywans/verbatix-agentic-platform:0.2.2` without building anything, started it with `docker-compose.image.yml` and a fresh pgvector database, then removed only its own containers and volume. Secrets were random values created for the run.
+
+```
+== pull + up (agents 0.2.2)
+== arch: amd64/linux size=765284131
+== host arch: x86_64
+== health: {"status":"ok"}
+== openapi: 0.2.2 31 paths
+== login /api/auth/login: 200
+== login wrong password: 401
+== no token on protected route: 401
+== with token: 200
+== mcp command in image: /usr/local/bin/verbatix-agents-mcp mcp sdk ok
+== api log lines with error/traceback:
+```
+
+Not covered by this check: RAG queries, agent runs and MCP calls. Those were verified earlier on the development Mac.
