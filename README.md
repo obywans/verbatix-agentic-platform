@@ -228,4 +228,6 @@ Tests run against real PostgreSQL with pgvector (schema built by the Alembic mig
 
 ## Contact
 
+Author: Hudisteanu Marius
+
 obywans@gmail.com
