@@ -928,3 +928,5 @@ GitHub Actions run 49376118305 (https://github.com/obywans/verbatix-agentic-plat
 - Windows 11 arm64 (earlier run on the same branch): install failed. pip reported `ResolutionImpossible` for `psycopg-binary`, which has no wheel for Windows on arm64. The job was removed from the matrix.
 
 Update (2026-12-14, 22:05): macOS 26 on arm64 removed from the CI matrix because of repeated runner cancellations. Its last result in this section is the one that counts.
+
+Update (2026-12-14, 22:30): macOS 15 on arm64 moved to a weekly workflow, `.github/workflows/macos-arm-weekly.yml`. In the Corporate Intelligence and Investment Risk projects, GitHub cancelled that job on push for lack of runners. In this project it passed (run for commit 478bb27).

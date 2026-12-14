@@ -108,7 +108,7 @@ py -3.12 -m venv .venv; .venv\Scripts\Activate.ps1
 pip install -e ".[dev]"
 ```
 
-Then copy `.env.example` to `.env`, edit the values, run `alembic upgrade head` and `uvicorn app.main:app`. The CI workflow installs the package and runs lint and an import check on Ubuntu (22.04, 24.04, 26.04, and 24.04 on arm64), Windows Server (2022, 2025) and macOS (15 on arm64, 15 on Intel). The full test suite runs on Ubuntu 24.04 only (x86_64 and arm64).
+Then copy `.env.example` to `.env`, edit the values, run `alembic upgrade head` and `uvicorn app.main:app`. The CI workflow installs the package and runs lint and an import check on Ubuntu (22.04, 24.04, 26.04, and 24.04 on arm64), Windows Server (2022, 2025) and macOS 15 on Intel. A separate workflow (`.github/workflows/macos-arm-weekly.yml`) runs the same check on macOS 15 on arm64 once a week. The full test suite runs on Ubuntu 24.04 only (x86_64 and arm64).
 
 ### Verified platforms
 
@@ -119,7 +119,7 @@ Checked on 2026-12-14 for version 0.2.3. The CI results come from GitHub Actions
 | Ubuntu 24.04 on x86_64 and on arm64 (GitHub Actions) | Install, ruff, import and OpenAPI check, full test suite on PostgreSQL | Pass |
 | Ubuntu 22.04 and 26.04 (GitHub Actions) | Install, ruff, import and OpenAPI check, no database | Pass |
 | Windows Server 2022 and 2025 (GitHub Actions) | Install, ruff, import and OpenAPI check, no database | Pass |
-| macOS 15 and 26 on arm64, macOS 15 on Intel (GitHub Actions; macOS 26 checked on 2026-12-14, no longer in CI) | Install, ruff, import and OpenAPI check, no database | Pass |
+| macOS 15 and 26 on arm64, macOS 15 on Intel (GitHub Actions; macOS 15 on arm64 runs weekly, macOS 26 was checked on 2026-12-14 only) | Install, ruff, import and OpenAPI check, no database | Pass |
 | macOS arm64 (local) | Full test suite, Docker Compose stack, MCP server over stdio | Pass |
 | Docker image, linux/amd64 and linux/arm64 | Built and published to ghcr.io by CI. The manifest was read without a login. | Pass |
 | Docker image, linux/amd64, run on an x86_64 Ubuntu 26.04 host | Pulled from ghcr.io and started with docker-compose.image.yml: health, OpenAPI version, login, wrong password, protected route with and without token, MCP SDK import | Pass |

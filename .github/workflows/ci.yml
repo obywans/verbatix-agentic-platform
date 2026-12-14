@@ -44,7 +44,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-22.04, ubuntu-24.04, ubuntu-26.04, ubuntu-24.04-arm, windows-2022, windows-2025, macos-15, macos-15-intel]
+        os: [ubuntu-22.04, ubuntu-24.04, ubuntu-26.04, ubuntu-24.04-arm, windows-2022, windows-2025, macos-15-intel]
     env:
       # Harmless values: the import and the OpenAPI build open no database connection.
       DATABASE_URL: postgresql+psycopg://x:x@localhost:5432/x

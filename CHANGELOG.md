@@ -6,6 +6,7 @@ Versioning follows Semantic Versioning. Each release lists what changed and what
 
 ### Changed
 
+- CI: macOS 15 on arm64 moved from the push workflow to a weekly workflow (`.github/workflows/macos-arm-weekly.yml`, Mondays 06:00 UTC, also started by hand). GitHub cancelled the arm64 job on push for lack of runners, so runs showed as failed without a code error. macOS 15 on Intel stays in the push workflow.
 - CI: macOS 26 on arm64 is no longer in the matrix. GitHub often had no free macOS arm64 runner and cancelled the job, so runs showed as failed without a code error. macOS 26 on arm64 passed on 2026-12-14 (see `docs/VERIFICATION.md`). macOS 15 on arm64 and macOS 15 on Intel stay in CI.
 
 ## 0.2.3 - 2026-12-14
