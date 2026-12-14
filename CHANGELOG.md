@@ -2,6 +2,19 @@
 
 Versioning follows Semantic Versioning. Each release lists what changed and what was verified.
 
+## 0.2.3 - 2026-12-14
+
+### Changed
+
+- CI: the smoke test now runs on Ubuntu 22.04, 24.04 and 26.04, Ubuntu 24.04 on arm64, Windows Server 2022 and 2025, macOS 15 and 26 on arm64, and macOS 15 on Intel. Before, it ran on one Ubuntu, one Windows and one macOS version.
+- CI: the full test suite on PostgreSQL now runs on Ubuntu 24.04 on x86_64 and on arm64.
+- CI: each job has a time limit (20 minutes for the smoke test, 30 minutes for the full test suite).
+- Windows 11 on arm64 is not in CI. `psycopg[binary]` has no wheel for Windows on arm64, so the install fails.
+
+### Verified
+
+See `docs/VERIFICATION.md`, section "CI on more operating systems (2026-12-14)".
+
 ## 0.2.2 - 2026-12-14
 
 ### Changed

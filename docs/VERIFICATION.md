@@ -917,3 +917,12 @@ All checks passed!
 ```
 
 This check does not cover the test suite or a running server. Both need PostgreSQL with pgvector, and no Windows build of it was installed. The same steps for the other two projects, with a native PostgreSQL, are in their own `docs/VERIFICATION.md`.
+
+## CI on more operating systems (2026-12-14)
+
+GitHub Actions run 49376118305 (https://github.com/obywans/verbatix-agentic-platform/actions/runs/49376118305), branch `ci-more-os`.
+
+- Full test suite on PostgreSQL: Ubuntu 24.04 x86_64 success, Ubuntu 24.04 arm64 success.
+- Install, ruff and import and OpenAPI check: Ubuntu 22.04, 24.04, 26.04 and 24.04 arm64 success. Windows Server 2022 and 2025 success.
+- macOS 15 Intel: success in this run. macOS 15 and macOS 26 arm64: success in run 49375140397 (same code; that run also had a windows-11-arm job), queued again in this run.
+- Windows 11 arm64 (earlier run on the same branch): install failed. pip reported `ResolutionImpossible` for `psycopg-binary`, which has no wheel for Windows on arm64. The job was removed from the matrix.

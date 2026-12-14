@@ -108,17 +108,18 @@ py -3.12 -m venv .venv; .venv\Scripts\Activate.ps1
 pip install -e ".[dev]"
 ```
 
-Then copy `.env.example` to `.env`, edit the values, run `alembic upgrade head` and `uvicorn app.main:app`. The CI workflow installs the package and runs lint and an import check on Ubuntu, Windows and macOS. The full test suite runs on Ubuntu only.
+Then copy `.env.example` to `.env`, edit the values, run `alembic upgrade head` and `uvicorn app.main:app`. The CI workflow installs the package and runs lint and an import check on Ubuntu (22.04, 24.04, 26.04, and 24.04 on arm64), Windows Server (2022, 2025) and macOS (15 and 26 on arm64, 15 on Intel). The full test suite runs on Ubuntu 24.04 only (x86_64 and arm64).
 
 ### Verified platforms
 
-Checked on 2026-12-14 for version 0.2.0. The CI results come from GitHub Actions on every push.
+Checked on 2026-12-14 for version 0.2.3. The CI results come from GitHub Actions on every push.
 
 | Platform | What was checked | Result |
 |---|---|---|
-| Ubuntu (GitHub Actions) | Install, ruff, OpenAPI smoke test, full test suite on PostgreSQL | Pass |
-| Windows (GitHub Actions) | Install, ruff, OpenAPI smoke test, no database | Pass |
-| macOS (GitHub Actions) | Install, ruff, OpenAPI smoke test, no database | Pass |
+| Ubuntu 24.04 on x86_64 and on arm64 (GitHub Actions) | Install, ruff, import and OpenAPI check, full test suite on PostgreSQL | Pass |
+| Ubuntu 22.04 and 26.04 (GitHub Actions) | Install, ruff, import and OpenAPI check, no database | Pass |
+| Windows Server 2022 and 2025 (GitHub Actions) | Install, ruff, import and OpenAPI check, no database | Pass |
+| macOS 15 and 26 on arm64, macOS 15 on Intel (GitHub Actions) | Install, ruff, import and OpenAPI check, no database | Pass |
 | macOS arm64 (local) | Full test suite, Docker Compose stack, MCP server over stdio | Pass |
 | Docker image, linux/amd64 and linux/arm64 | Built and published to ghcr.io by CI. The manifest was read without a login. | Pass |
 | Docker image, linux/amd64, run on an x86_64 Ubuntu 26.04 host | Pulled from ghcr.io and started with docker-compose.image.yml: health, OpenAPI version, login, wrong password, protected route with and without token, MCP SDK import | Pass |
@@ -126,6 +127,7 @@ Checked on 2026-12-14 for version 0.2.0. The CI results come from GitHub Actions
 
 Not verified:
 
+- Windows 11 on arm64. `psycopg[binary]` has no wheel for Windows on arm64, so the install fails. It is not in CI.
 - Docker Desktop on Windows. The mini PC used for the native check has virtualization disabled in its firmware.
 - A native run of the application and of the full test suite on Windows. They need PostgreSQL with pgvector, and this check did not install a Windows build of it.
 - The full test suite on the Windows and macOS runners of GitHub Actions.
