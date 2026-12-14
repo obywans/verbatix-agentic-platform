@@ -112,7 +112,7 @@ Then copy `.env.example` to `.env`, edit the values, run `alembic upgrade head` 
 
 ### Verified platforms
 
-Checked on 2026-12-14 for version 0.2.3. The CI results come from GitHub Actions on every push.
+Checked on 2026-12-14 for version 0.2.4. The CI results come from GitHub Actions on every push.
 
 | Platform | What was checked | Result |
 |---|---|---|

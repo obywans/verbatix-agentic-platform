@@ -2,7 +2,7 @@
 
 Versioning follows Semantic Versioning. Each release lists what changed and what was verified.
 
-## Unreleased
+## 0.2.4 - 2026-12-14
 
 ### Changed
 

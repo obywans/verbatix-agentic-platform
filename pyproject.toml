@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 authors = [{ name = "Hudisteanu Marius", email = "obywans@gmail.com" }]
 license = { text = "MIT" }
 name = "verbatix-agentic-platform"
-version = "0.2.3"
+version = "0.2.4"
 description = "Agent orchestration platform with explicit permissions: tool allowlists, MCP client, pgvector RAG, workflows, human approval, evals."
 requires-python = ">=3.12"
 dependencies = [
