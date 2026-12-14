@@ -900,3 +900,20 @@ Host: Ubuntu 26.04 LTS, x86_64, 4 cores, Docker 29.10 with Compose 5.8, separate
 ```
 
 Not covered by this check: RAG queries, agent runs and MCP calls. Those were verified earlier on the development Mac.
+
+## Native check on Windows (2026-12-14)
+
+Machine: a mini PC with an Intel N100 processor (4 cores, 16 GB of memory), Windows 11 Pro build 22631. No Docker: its firmware has virtualization disabled. Python 3.12.10 was installed for one user. The source was `git archive` of the tag `v0.2.2`. The check runs the same three steps as the `portability` job of the CI, without a database:
+
+```
+== host: Microsoft Windows 11 Pro build 22631, Intel(R) N100
+== python: Python 3.12.10
+== pip install -e .[dev]: exit code 0, 111 s
+== ruff
+All checks passed!
+== import and OpenAPI smoke test (no database)
+0.2.2 31 paths
+== DONE agents
+```
+
+This check does not cover the test suite or a running server. Both need PostgreSQL with pgvector, and no Windows build of it was installed. The same steps for the other two projects, with a native PostgreSQL, are in their own `docs/VERIFICATION.md`.
