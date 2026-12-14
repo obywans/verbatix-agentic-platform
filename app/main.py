@@ -38,7 +38,7 @@ async def lifespan(_: FastAPI):
 
 app = FastAPI(
     title="Verbatix Agentic Platform",
-    version="0.2.0",
+    version="0.2.1",
     description="Agent orchestration with explicit permissions: agents, runs, workflows, document search, human approvals and evals. "
     "Authenticate with POST /api/auth/login and send the returned token as 'Authorization: Bearer <token>'.",
     lifespan=lifespan,

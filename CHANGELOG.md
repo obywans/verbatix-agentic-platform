@@ -2,6 +2,12 @@
 
 Versioning follows Semantic Versioning. Each release lists what changed and what was verified.
 
+## 0.2.1 - 2026-12-14
+
+### Documentation
+
+- README lists which platforms were verified and which were not.
+
 ## 0.2.0 - 2026-12-14
 
 ### Added

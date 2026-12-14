@@ -110,6 +110,25 @@ pip install -e ".[dev]"
 
 Then copy `.env.example` to `.env`, edit the values, run `alembic upgrade head` and `uvicorn app.main:app`. The CI workflow installs the package and runs lint and an import check on Ubuntu, Windows and macOS. The full test suite runs on Ubuntu only.
 
+### Verified platforms
+
+Checked on 2026-12-14 for version 0.2.0. The CI results come from GitHub Actions on every push.
+
+| Platform | What was checked | Result |
+|---|---|---|
+| Ubuntu (GitHub Actions) | Install, ruff, OpenAPI smoke test, full test suite on PostgreSQL | Pass |
+| Windows (GitHub Actions) | Install, ruff, OpenAPI smoke test, no database | Pass |
+| macOS (GitHub Actions) | Install, ruff, OpenAPI smoke test, no database | Pass |
+| macOS arm64 (local) | Full test suite, Docker Compose stack, MCP server over stdio | Pass |
+| Docker image, linux/amd64 and linux/arm64 | Built and published to ghcr.io by CI. The manifest was read without a login. | Pass |
+
+Not verified:
+
+- Docker Desktop on Windows, and a native run of the application on Windows.
+- The full test suite on Windows and macOS in CI.
+- Running the linux/amd64 image. CI builds it, but only the arm64 image was run.
+- The MCP server with any client other than the official MCP SDK client.
+
 ## AI platforms
 
 Two ways connect an AI platform to the API.
