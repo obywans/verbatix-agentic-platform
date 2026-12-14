@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 
 from app import mcp_client, rag
 from app.config import get_settings
-from app.models import Agent, McpServer, Tool
+from app.models import Agent, AuditLog, McpServer, Tool
 
 
 class ToolDenied(Exception):
@@ -135,9 +135,13 @@ def execute(db: Session, agent: Agent, name: str, args: dict) -> str:
     if name == "doc_search":
         allowed = list(agent.allowed_collections)
         if (c := args.get("collection")) is not None:
-            if c not in allowed:
+            if c in allowed:
+                allowed = [c]
+            elif len(allowed) == 1:
+                # One granted collection: a model often fills this optional argument with an invented name. The search stays inside the grant, and the audit log records the request.
+                db.add(AuditLog(user_id=None, action="doc_search_collection_ignored", target=f"agent:{agent.id}", detail={"requested": c, "searched": allowed[0]}))
+            else:
                 raise ToolDenied(f"collection '{c}' is not readable by this agent")
-            allowed = [c]
         if not allowed:
             raise ToolDenied("this agent has no readable collections")
         hits = rag.search(db, allowed, args["query"], args.get("top_k", 4))

@@ -2,6 +2,16 @@
 
 Versioning follows Semantic Versioning. Each release lists what changed and what was verified.
 
+## 0.2.2 - 2026-12-14
+
+### Changed
+
+- `doc_search`: when an agent has exactly one granted collection and the model passes a different `collection` name, the search runs in the granted collection instead of denying the call. The audit log records the request as `doc_search_collection_ignored`. With two or more granted collections, a name outside the grant is still denied. No collection outside the grant is ever searched.
+
+### Verified
+
+See `docs/VERIFICATION.md`, section "doc_search collection argument (2026-12-14)".
+
 ## 0.2.1 - 2026-12-14
 
 ### Documentation

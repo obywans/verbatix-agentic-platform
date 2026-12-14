@@ -861,3 +861,22 @@ OK
 - No test ran on Windows or macOS CI. The local machine is macOS (arm64); the test suite and the real check ran here only.
 - The MCP server was tested with the official SDK client only, not with a specific AI product.
 - The full test suite needs `python` on the `PATH` for the MCP client tests that start the demo server (existing behaviour; 3 of the old tests fail without an activated virtual environment).
+
+## doc_search collection argument (2026-12-14)
+
+Change: with one granted collection, a different `collection` name from the model is ignored and the search stays in the granted collection (details in CHANGELOG 0.2.2).
+
+Automated tests: `pytest -q` gives 81 passed (80 before, plus one new test). `ruff check .` passes. The new test `test_single_granted_collection_ignores_other_collection_name` checks three facts: no `tool_denied` event, no text from the ungranted collection in the output, and one `doc_search_collection_ignored` audit row with the requested and the searched name. The test `test_unreadable_collection_is_denied` now uses two granted collections and still expects a denial.
+
+Real model: Ollama, `qwen2.5:3b`, the stack from `docker compose` on host port 18002, agent instruction without any hint about the `collection` argument, 5 runs per question. The model is not deterministic and the sample is small.
+
+```
+'How many days per week can I work from home?' 5 runs -> {'searched_ok': 5, 'denied_or_error': 0, 'no_tool_call': 0, 'collection_arg_passed': 3, 'answer_has_fact': 5}
+'Do I need approval to expense a 700 EUR laptop, and how long' 5 runs -> {'searched_ok': 2, 'denied_or_error': 0, 'no_tool_call': 3, 'collection_arg_passed': 2, 'answer_has_fact': 2}
+```
+
+Reading of the output:
+
+- Question 1: all 5 runs searched successfully and all 5 answers contained the fact. In 3 of the 5 runs the model passed a `collection` argument. Before the change, the first version of this check gave 0 of 5 for this question (section "End-to-end with a local model").
+- Question 2: 2 of 5 runs searched. In 3 runs the model did not call the tool, so the change does not help there. The model chooses not to call the tool; the platform does not prevent it.
+- The comparison uses an older run made with different agent instructions. Treat it as an indication, not as a measurement.
