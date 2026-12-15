@@ -2,6 +2,13 @@
 
 Versioning follows Semantic Versioning. Each release lists what changed and what was verified.
 
+## 0.2.5 - 2026-12-15
+
+### Changed
+
+- The version numbers now agree with `pyproject.toml`. The OpenAPI document said 0.2.2 and `verbatix_agents_mcp.__version__` said 0.2.0. Both now say 0.2.5. The test in `tests/test_mcp_server.py` checks the new value.
+- No other change. The code, the dependencies and the CI workflows do not change.
+
 ## 0.2.4 - 2026-12-14
 
 ### Changed
