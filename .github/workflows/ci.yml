@@ -25,12 +25,12 @@ jobs:
       DATABASE_URL: postgresql+psycopg://test:test@localhost:5432/opa_test
       SECRET_KEY: ci-only-secret-key-0123456789abcdef0123456789
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: ~/.cache/fastembed
           key: fastembed-bge-small-en-v1.5
@@ -50,8 +50,8 @@ jobs:
       DATABASE_URL: postgresql+psycopg://x:x@localhost:5432/x
       SECRET_KEY: ci-only-secret-key-0123456789abcdef0123456789
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip
