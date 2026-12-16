@@ -243,3 +243,5 @@ Tests run against real PostgreSQL with pgvector (schema built by the Alembic mig
 Author: Hudisteanu Marius
 
 obywans@gmail.com
+
+Pages automation test marker 20261216.
