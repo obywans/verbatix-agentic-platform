@@ -191,7 +191,7 @@ a:focus-visible,.btn:focus-visible{outline:3px solid #ffbf47;outline-offset:2px}
 <span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;args&quot;</span><span class="fu">:</span> <span class="ot">[]</span><span class="fu">,</span></span>
 <span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;env&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
 <span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>        <span class="dt">&quot;VERBATIX_API_URL&quot;</span><span class="fu">:</span> <span class="st">&quot;http://localhost:8000&quot;</span><span class="fu">,</span></span>
-<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>        <span class="dt">&quot;VERBATIX_API_EMAIL&quot;</span><span class="fu">:</span> <span class="st">&quot;(contact through GitHub issues)&quot;</span><span class="fu">,</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>        <span class="dt">&quot;VERBATIX_API_EMAIL&quot;</span><span class="fu">:</span> <span class="st">&quot;operator@example.com&quot;</span><span class="fu">,</span></span>
 <span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>        <span class="dt">&quot;VERBATIX_API_PASSWORD&quot;</span><span class="fu">:</span> <span class="st">&quot;&lt;password&gt;&quot;</span></span>
 <span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>      <span class="fu">}</span></span>
 <span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>    <span class="fu">}</span></span>
@@ -230,7 +230,7 @@ a:focus-visible,.btn:focus-visible{outline:3px solid #ffbf47;outline-offset:2px}
 <p>Embeddings use fastembed (<code>BAAI/bge-small-en-v1.5</code>, 384 dimensions, local CPU, no key). To plug in another embedding provider implement <code>embed(texts) -&gt; list[list[float]]</code> in <code>app/embeddings.py</code>; the pgvector column is fixed at 384 dimensions, so another dimension needs a migration and a re-index.</p>
 <h2 id="example">Example</h2>
 <div class="sourceCode" id="cb10"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="va">TOKEN</span><span class="op">=</span><span class="va">$(</span><span class="ex">curl</span> <span class="at">-s</span> localhost:8000/api/auth/login <span class="at">-H</span> <span class="st">&#39;content-type: application/json&#39;</span> <span class="dt">\</span></span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">-d</span> <span class="st">&#39;{&quot;email&quot;:&quot;(contact through GitHub issues)&quot;,&quot;password&quot;:&quot;...&quot;}&#39;</span> <span class="kw">|</span> <span class="ex">jq</span> <span class="at">-r</span> .access_token<span class="va">)</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">-d</span> <span class="st">&#39;{&quot;email&quot;:&quot;admin@example.com&quot;,&quot;password&quot;:&quot;...&quot;}&#39;</span> <span class="kw">|</span> <span class="ex">jq</span> <span class="at">-r</span> .access_token<span class="va">)</span></span>
 <span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-s</span> localhost:8000/api/agents <span class="at">-H</span> <span class="st">&quot;authorization: Bearer </span><span class="va">$TOKEN</span><span class="st">&quot;</span> <span class="at">-H</span> <span class="st">&#39;content-type: application/json&#39;</span> <span class="at">-d</span> <span class="st">&#39;{</span></span>
 <span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="st">  &quot;name&quot;: &quot;analyst&quot;, &quot;instructions&quot;: &quot;Answer from the handbook and cite chunks.&quot;,</span></span>
 <span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="st">  &quot;provider&quot;: &quot;ollama&quot;, &quot;model&quot;: &quot;&lt;a tool-capable model you pulled&gt;&quot;,</span></span>
@@ -272,7 +272,7 @@ a:focus-visible,.btn:focus-visible{outline:3px solid #ffbf47;outline-offset:2px}
 </ul>
 <h2 id="contact">Contact</h2>
 <p>Author: Hudisteanu Marius</p>
-<p>(contact through GitHub issues)</p>
+<p>Contact: through GitHub issues</p>
 
 </article></div></main>
 <footer>Licence: MIT License. Source and issues: <a href="https://github.com/obywans/verbatix-agentic-platform">github.com/obywans/verbatix-agentic-platform</a>. Published by <a href="https://github.com/obywans">obywans</a>.</footer>
