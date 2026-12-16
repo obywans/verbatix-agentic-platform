@@ -31,22 +31,22 @@ a:focus-visible,.btn:focus-visible{outline:3px solid #ffbf47;outline-offset:2px}
 <p><strong>Can I use it?</strong> No. It is a server program for professionals. Look at the pictures to see how it works.</p>
 <p>New to these words? A short glossary (repository, open source, plugin, Docker and more) is on <a href="https://obywans.github.io/">https://obywans.github.io/</a></p>
 <h2 id="architecture">Architecture</h2>
-<div class="sourceCode" id="cb1"><pre class="sourceCode mermaid"><code class="sourceCode mermaid"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">flowchart</span> <span class="cn">LR</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">UI</span>[<span class="vs">Browser UI</span><span class="sc">&lt;br/&gt;</span><span class="vs">HTML + vanilla JS</span>] <span class="pp">--&gt;</span><span class="vs">|JWT bearer|</span> <span class="dt">API</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    <span class="kw">subgraph</span> <span class="dt">API</span>[<span class="vs">FastAPI app</span>]</span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>      <span class="dt">AUTH</span>[<span class="vs">Auth + roles</span><span class="sc">&lt;br/&gt;</span><span class="vs">admin / operator / approver / viewer</span>]</span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>      <span class="dt">ROUTES</span>[<span class="vs">REST routers</span>]</span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>      <span class="dt">ENGINE</span>[<span class="vs">Engine: tool-calling loop,</span><span class="sc">&lt;br/&gt;</span><span class="vs">approvals, timeouts, workflows</span>]</span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>      <span class="dt">TOOLS</span>[<span class="vs">Tool registry</span><span class="sc">&lt;br/&gt;</span><span class="vs">JSON Schema validation + allowlists</span>]</span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    <span class="kw">end</span></span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    <span class="dt">ROUTES</span> <span class="pp">--&gt;</span> <span class="dt">ENGINE</span> <span class="pp">--&gt;</span> <span class="dt">TOOLS</span></span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    <span class="dt">ENGINE</span> <span class="pp">--&gt;</span><span class="vs">|SQLAlchemy 2|</span> <span class="dt">PG</span>[(<span class="vs">PostgreSQL 16 + pgvector</span>)]</span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    <span class="dt">TOOLS</span> <span class="pp">--&gt;</span><span class="vs">|doc</span><span class="sc">_</span><span class="vs">search|</span> <span class="dt">PG</span></span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    <span class="dt">TOOLS</span> <span class="pp">--&gt;</span><span class="vs">|allowlisted domains|</span> <span class="dt">WEB</span>[(<span class="vs">HTTP GET</span>)]</span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    <span class="dt">TOOLS</span> <span class="pp">--&gt;</span><span class="vs">|stdio|</span> <span class="dt">MCP</span>[<span class="vs">MCP servers</span>]</span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    <span class="dt">TOOLS</span> <span class="pp">--&gt;</span><span class="vs">|fastembed, local CPU|</span> <span class="dt">EMB</span>[<span class="vs">Embedding model</span>]</span>
-<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    <span class="dt">ENGINE</span> <span class="pp">--&gt;</span><span class="vs">|provider interface|</span> <span class="dt">LLM</span>[(<span class="vs">Anthropic API / Ollama</span>)]</span>
-<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    <span class="dt">MIG</span>[<span class="vs">Alembic migrations</span>] <span class="pp">--&gt;</span> <span class="dt">PG</span></span></code></pre></div>
+<pre class="mermaid"><code>flowchart LR
+    UI[Browser UI&lt;br/&gt;HTML + vanilla JS] --&gt;|JWT bearer| API
+    subgraph API[FastAPI app]
+      AUTH[Auth + roles&lt;br/&gt;admin / operator / approver / viewer]
+      ROUTES[REST routers]
+      ENGINE[Engine: tool-calling loop,&lt;br/&gt;approvals, timeouts, workflows]
+      TOOLS[Tool registry&lt;br/&gt;JSON Schema validation + allowlists]
+    end
+    ROUTES --&gt; ENGINE --&gt; TOOLS
+    ENGINE --&gt;|SQLAlchemy 2| PG[(PostgreSQL 16 + pgvector)]
+    TOOLS --&gt;|doc_search| PG
+    TOOLS --&gt;|allowlisted domains| WEB[(HTTP GET)]
+    TOOLS --&gt;|stdio| MCP[MCP servers]
+    TOOLS --&gt;|fastembed, local CPU| EMB[Embedding model]
+    ENGINE --&gt;|provider interface| LLM[(Anthropic API / Ollama)]
+    MIG[Alembic migrations] --&gt; PG</code></pre>
 <h2 id="concepts">Concepts</h2>
 <ul>
 <li><strong>Agent</strong>: name, instructions, provider, model, <code>allowed_tools</code>, <code>allowed_collections</code>, <code>max_steps</code>, <code>timeout_seconds</code>.</li>
