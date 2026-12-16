@@ -14,15 +14,7 @@ Nothing is simulated in the product code path: tools make real HTTP requests, ru
 
 **Can I use it?** No. It is a server program for professionals. Look at the pictures to see how it works.
 
-**En palabras sencillas (español):** Una sala de control para asistentes de IA que trabajan para una empresa. Cada asistente solo puede usar las herramientas que tú permites y solo puede leer los documentos que tú le das. Las acciones con riesgo esperan hasta que una persona las aprueba. El sistema registra cada paso, y unas pruebas miden cómo trabaja cada asistente.
-
-**Para quién:** Empresas que usan asistentes de IA.
-
-**¿Puedo usarlo?** No. Es un programa de servidor para profesionales. Mira las imágenes para ver cómo funciona.
-
 New to these words? A short glossary (repository, open source, plugin, Docker and more) is on https://obywans.github.io/
-
-¿No conoces estas palabras? Hay un glosario corto (repositorio, código abierto, plugin, Docker y más) en https://obywans.github.io/
 
 ## Architecture
 
