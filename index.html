@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Verbatix Agentic Platform | obywans</title>
+<meta name="description" content="Agent orchestration platform with explicit tool permissions, MCP, pgvector RAG, workflows, human approval, run logs and evaluations.">
+<meta property="og:title" content="Verbatix Agentic Platform"><meta property="og:description" content="Agent orchestration platform with explicit tool permissions, MCP, pgvector RAG, workflows, human approval, run logs and evaluations.">
+<style>
+:root{--bg:#f7f8fa;--card:#fff;--ink:#1d2733;--mut:#5b6b7b;--acc:#1f6feb;--line:#dde3ea;--code:#eef1f5}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1621;--card:#16212e;--ink:#e6edf3;--mut:#9fb0c0;--acc:#58a6ff;--line:#26384a;--code:#0b121b}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
+a{color:var(--acc)}header{background:linear-gradient(135deg,#0f2b46,#1f4e79);color:#fff;padding:56px 20px 44px}
+.wrap{max-width:860px;margin:0 auto}h1.t{margin:0 0 8px;font-size:2.2rem}.tag{margin:0 0 22px;font-size:1.1rem;opacity:.9}
+.btn{display:inline-block;margin:0 10px 10px 0;padding:10px 18px;border-radius:6px;background:#fff;color:#0f2b46;text-decoration:none;font-weight:600}
+.btn.alt{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.6)}
+main{padding:28px 20px 40px}article{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 28px 24px}
+article img{max-width:100%;height:auto}pre,code{background:var(--code);border-radius:4px}code{padding:2px 5px;font-size:.92em}pre{padding:14px;overflow:auto}pre code{padding:0}
+table{border-collapse:collapse;display:block;overflow:auto;max-width:100%}th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+h2,h3{margin-top:1.8em}blockquote{margin:1em 0;padding:.2em 1em;border-left:4px solid var(--acc);color:var(--mut)}
+footer{max-width:860px;margin:0 auto;padding:0 20px 40px;color:var(--mut);font-size:.9rem}
+a:focus-visible,.btn:focus-visible{outline:3px solid #ffbf47;outline-offset:2px}
+</style></head><body>
+<header><div class="wrap"><h1 class="t">Verbatix Agentic Platform</h1><p class="tag">Agent orchestration platform with explicit tool permissions, MCP, pgvector RAG, workflows, human approval, run logs and evaluations.</p>
+<a class="btn" href="https://github.com/obywans/verbatix-agentic-platform">View on GitHub</a><a class="btn alt" href="https://github.com/obywans/verbatix-agentic-platform/releases/latest">Latest release</a><a class="btn alt" href="https://obywans.github.io/">All projects</a></div></header>
+<main><div class="wrap"><article>
+
+<p>A backend and light web UI for running enterprise agents under explicit permissions. An agent can call only the tools on its allowlist and read only the document collections it was granted. Every denied attempt is logged. Risky tools and workflow steps pause until a human with the approver role decides. Every run keeps a detailed execution log, and per-agent evaluation suites report success rate, latency and token usage on a dashboard.</p>
+<p>Nothing is simulated in the product code path: tools make real HTTP requests, run real arithmetic, query a real pgvector index and talk to real MCP servers over stdio. The only stand-in is a deterministic <em>test provider</em> that replaces the language model in automated tests and demos. It is off by default and labelled as such.</p>
+<p><img src="https://raw.githubusercontent.com/obywans/verbatix-agentic-platform/main/docs/screenshots/01-dashboard-pending-approvals.png" alt="Dashboard" /></p>
+<h2 id="in-plain-words">In plain words</h2>
+<p><strong>What it does:</strong> A control room for AI assistants that do work for a company. Each assistant can use only the tools you allow and read only the documents you give it. Risky actions wait until a person approves them. The system records every step, and tests measure how well each assistant works.</p>
+<p><strong>For whom:</strong> Companies that use AI assistants.</p>
+<p><strong>Can I use it?</strong> No. It is a server program for professionals. Look at the pictures to see how it works.</p>
+<p>New to these words? A short glossary (repository, open source, plugin, Docker and more) is on <a href="https://obywans.github.io/">https://obywans.github.io/</a></p>
+<h2 id="architecture">Architecture</h2>
+<div class="sourceCode" id="cb1"><pre class="sourceCode mermaid"><code class="sourceCode mermaid"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">flowchart</span> <span class="cn">LR</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">UI</span>[<span class="vs">Browser UI</span><span class="sc">&lt;br/&gt;</span><span class="vs">HTML + vanilla JS</span>] <span class="pp">--&gt;</span><span class="vs">|JWT bearer|</span> <span class="dt">API</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    <span class="kw">subgraph</span> <span class="dt">API</span>[<span class="vs">FastAPI app</span>]</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>      <span class="dt">AUTH</span>[<span class="vs">Auth + roles</span><span class="sc">&lt;br/&gt;</span><span class="vs">admin / operator / approver / viewer</span>]</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>      <span class="dt">ROUTES</span>[<span class="vs">REST routers</span>]</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>      <span class="dt">ENGINE</span>[<span class="vs">Engine: tool-calling loop,</span><span class="sc">&lt;br/&gt;</span><span class="vs">approvals, timeouts, workflows</span>]</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>      <span class="dt">TOOLS</span>[<span class="vs">Tool registry</span><span class="sc">&lt;br/&gt;</span><span class="vs">JSON Schema validation + allowlists</span>]</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    <span class="kw">end</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    <span class="dt">ROUTES</span> <span class="pp">--&gt;</span> <span class="dt">ENGINE</span> <span class="pp">--&gt;</span> <span class="dt">TOOLS</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    <span class="dt">ENGINE</span> <span class="pp">--&gt;</span><span class="vs">|SQLAlchemy 2|</span> <span class="dt">PG</span>[(<span class="vs">PostgreSQL 16 + pgvector</span>)]</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    <span class="dt">TOOLS</span> <span class="pp">--&gt;</span><span class="vs">|doc</span><span class="sc">_</span><span class="vs">search|</span> <span class="dt">PG</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    <span class="dt">TOOLS</span> <span class="pp">--&gt;</span><span class="vs">|allowlisted domains|</span> <span class="dt">WEB</span>[(<span class="vs">HTTP GET</span>)]</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    <span class="dt">TOOLS</span> <span class="pp">--&gt;</span><span class="vs">|stdio|</span> <span class="dt">MCP</span>[<span class="vs">MCP servers</span>]</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    <span class="dt">TOOLS</span> <span class="pp">--&gt;</span><span class="vs">|fastembed, local CPU|</span> <span class="dt">EMB</span>[<span class="vs">Embedding model</span>]</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    <span class="dt">ENGINE</span> <span class="pp">--&gt;</span><span class="vs">|provider interface|</span> <span class="dt">LLM</span>[(<span class="vs">Anthropic API / Ollama</span>)]</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    <span class="dt">MIG</span>[<span class="vs">Alembic migrations</span>] <span class="pp">--&gt;</span> <span class="dt">PG</span></span></code></pre></div>
+<h2 id="concepts">Concepts</h2>
+<ul>
+<li><strong>Agent</strong>: name, instructions, provider, model, <code>allowed_tools</code>, <code>allowed_collections</code>, <code>max_steps</code>, <code>timeout_seconds</code>.</li>
+<li><strong>Permissions</strong>: the tool allowlist is enforced twice, when the tool list is offered to the model and again when a call arrives (a model can hallucinate a tool name). <code>doc_search</code> can only read the agent's collections. If an agent has exactly one collection and the model passes another name, the search runs in the granted collection and the audit log records the request as <code>doc_search_collection_ignored</code>. If an agent has two or more collections, a name outside the grant is denied. <code>http_get</code> can only reach domains in <code>HTTP_GET_ALLOWED_DOMAINS</code>. A denied call is returned to the model as <code>ERROR: denied: ...</code>, recorded as a <code>tool_denied</code> event and written to the audit log.</li>
+<li><strong>Tools</strong>: each tool has a JSON Schema. Arguments are validated before the tool runs. Built in: <code>http_get</code> (domain allowlist, size cap, no redirects), <code>doc_search</code> (pgvector RAG with citations), <code>calculator</code> (AST-based, no <code>eval</code>). MCP tools are discovered from a configured server and named <code>&lt;server&gt;__&lt;tool&gt;</code>. Each tool has a <code>requires_approval</code> flag; discovered MCP tools start with it set to true.</li>
+<li><strong>Runs</strong>: the model plans, calls tools in a loop and answers. State (messages, step count, tokens, active time) lives in PostgreSQL, so a run paused for approval resumes later on any worker.</li>
+<li><strong>Approvals</strong>: when a call hits a <code>requires_approval</code> tool the run moves to <code>waiting_approval</code> and an approval record is created. A user with the approver or admin role accepts or rejects. Rejection ends the run (<code>rejected</code>). Both decisions are audited.</li>
+<li><strong>Workflows</strong>: steps with <code>depends_on</code>, one agent per step, prompt templates (<code>{{input}}</code>, <code>{{steps.&lt;key&gt;.output}}</code>), per-step <code>max_retries</code>, <code>backoff_seconds</code>, <code>backoff_factor</code>, <code>timeout_seconds</code> and <code>requires_approval</code>. Steps run in dependency order. Every attempt is its own run row with timestamps. A failed workflow can be resumed: succeeded steps are kept, the failed step gets a new retry budget.</li>
+<li><strong>Evals</strong>: per-agent cases with checkable criteria (<code>contains</code>, <code>not_contains</code>, <code>regex</code>, <code>tool_used</code>, <code>tool_not_used</code>, <code>max_steps</code>). A case also needs the run to succeed. Results give success rate, average latency and token totals.</li>
+</ul>
+<h3 id="roles">Roles</h3>
+<table>
+<thead>
+<tr>
+<th>Role</th>
+<th>Can do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>viewer</td>
+<td>read everything (agents, runs, logs, approvals, metrics)</td>
+</tr>
+<tr>
+<td>operator</td>
+<td>viewer + create/update agents, collections, documents, workflows; start runs, workflows, evals; resume workflows</td>
+</tr>
+<tr>
+<td>approver</td>
+<td>viewer + decide approvals</td>
+</tr>
+<tr>
+<td>admin</td>
+<td>everything, plus users, MCP servers, tool <code>requires_approval</code> flags, agent deletion</td>
+</tr>
+</tbody>
+</table>
+<p>Errors: 401 missing or invalid token, 403 role not allowed, 404 unknown object, 409 conflict (duplicate name, approval already decided, workflow not resumable), 422 invalid input.</p>
+<h2 id="run-with-docker-compose">Run with Docker Compose</h2>
+<div class="sourceCode" id="cb2"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> .env.example .env    <span class="co"># set POSTGRES_PASSWORD, SECRET_KEY, BOOTSTRAP_ADMIN_* to real values</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> compose up <span class="at">-d</span> <span class="at">--build</span> <span class="at">--wait</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> http://localhost:8000/health</span></code></pre></div>
+<p>The image bakes in the embedding model, so the container needs no network access for RAG. Open http://localhost:8000/ for the dashboard and http://localhost:8000/docs for the OpenAPI documentation. The first admin is created at start-up when <code>BOOTSTRAP_ADMIN_EMAIL</code> and a 12+ character <code>BOOTSTRAP_ADMIN_PASSWORD</code> are set and the users table is empty.</p>
+<h2 id="run-locally">Run locally</h2>
+<p>Needs Python 3.12 and PostgreSQL 16 with pgvector (<code>pgvector/pgvector:pg16</code>).</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> venv <span class="at">--python</span> 3.12 .venv <span class="kw">&amp;&amp;</span> <span class="bu">source</span> .venv/bin/activate</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> pip install <span class="at">-e</span> <span class="st">&quot;.[dev]&quot;</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> .env.example .env    <span class="co"># edit values</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="ex">alembic</span> upgrade head</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="ex">uvicorn</span> app.main:app <span class="at">--reload</span></span></code></pre></div>
+<h2 id="run-on-windows-macos-and-linux">Run on Windows, macOS and Linux</h2>
+<p>The platform runs in Docker on every desktop system. Install Docker Desktop (Windows, macOS) or Docker Engine (Linux). The image supports <code>linux/amd64</code> and <code>linux/arm64</code>, so it runs on Intel, AMD and Apple Silicon machines.</p>
+<p>Use the published image (no build step):</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Linux, macOS, Git Bash</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/obywans/verbatix-agentic-platform.git <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> verbatix-agentic-platform</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> .env.example .env    <span class="co"># set POSTGRES_PASSWORD, SECRET_KEY, BOOTSTRAP_ADMIN_* to real values</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> compose <span class="at">-f</span> docker-compose.image.yml up <span class="at">-d</span> <span class="at">--wait</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> http://localhost:8000/health</span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Windows PowerShell</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>git clone https<span class="op">://</span>github<span class="op">.</span><span class="fu">com</span><span class="op">/</span>obywans<span class="op">/</span>verbatix-agentic-platform<span class="op">.</span><span class="fu">git</span><span class="op">;</span> <span class="fu">cd</span> verbatix-agentic-platform</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="fu">Copy-Item</span> <span class="op">.</span><span class="fu">env</span><span class="op">.</span><span class="fu">example</span> <span class="op">.</span><span class="fu">env</span>    <span class="co"># set POSTGRES_PASSWORD, SECRET_KEY, BOOTSTRAP_ADMIN_* to real values</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>docker compose <span class="op">-</span>f docker-compose<span class="op">.</span><span class="fu">image</span><span class="op">.</span><span class="fu">yml</span> up <span class="op">-</span>d <span class="op">--</span>wait</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="fu">Invoke-RestMethod</span> http<span class="op">://</span>localhost<span class="op">:</span><span class="dv">8000</span><span class="op">/</span>health</span></code></pre></div>
+<p>To build the image yourself, use <code>docker compose up -d --build --wait</code> as shown above. The published image appears after the owner pushes a release tag.</p>
+<p>Run from source (needs Python 3.12 and PostgreSQL 16 with pgvector):</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Linux, macOS</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python3.12</span> <span class="at">-m</span> venv .venv <span class="kw">&amp;&amp;</span> <span class="bu">source</span> .venv/bin/activate</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="ex">pip</span> install <span class="at">-e</span> <span class="st">&quot;.[dev]&quot;</span></span></code></pre></div>
+<div class="sourceCode" id="cb7"><pre class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Windows PowerShell</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>py <span class="op">-</span><span class="dv">3.12</span> <span class="op">-</span>m venv <span class="op">.</span><span class="fu">venv</span><span class="op">;</span> <span class="op">.</span><span class="fu">venv</span>\Scripts\Activate<span class="op">.</span><span class="fu">ps1</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>pip install <span class="op">-</span>e <span class="st">&quot;.[dev]&quot;</span></span></code></pre></div>
+<p>Then copy <code>.env.example</code> to <code>.env</code>, edit the values, run <code>alembic upgrade head</code> and <code>uvicorn app.main:app</code>. The CI workflow installs the package and runs lint and an import check on Ubuntu (22.04, 24.04, 26.04, and 24.04 on arm64), Windows Server (2022, 2025) and macOS 15 on Intel. A separate workflow (<code>.github/workflows/macos-arm-weekly.yml</code>) runs the same check on macOS 15 on arm64 once a week. The full test suite runs on Ubuntu 24.04 only (x86_64 and arm64).</p>
+<h3 id="verified-platforms">Verified platforms</h3>
+<p>Checked on 2026-12-14 for version 0.2.4. The CI results come from GitHub Actions on every push.</p>
+<table>
+<thead>
+<tr>
+<th>Platform</th>
+<th>What was checked</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ubuntu 24.04 on x86_64 and on arm64 (GitHub Actions)</td>
+<td>Install, ruff, import and OpenAPI check, full test suite on PostgreSQL</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>Ubuntu 22.04 and 26.04 (GitHub Actions)</td>
+<td>Install, ruff, import and OpenAPI check, no database</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>Windows Server 2022 and 2025 (GitHub Actions)</td>
+<td>Install, ruff, import and OpenAPI check, no database</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>macOS 15 and 26 on arm64, macOS 15 on Intel (GitHub Actions; macOS 15 on arm64 runs weekly, macOS 26 was checked on 2026-12-14 only)</td>
+<td>Install, ruff, import and OpenAPI check, no database</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>macOS arm64 (local)</td>
+<td>Full test suite, Docker Compose stack, MCP server over stdio</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>Docker image, linux/amd64 and linux/arm64</td>
+<td>Built and published to ghcr.io by CI. The manifest was read without a login.</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>Docker image, linux/amd64, run on an x86_64 Ubuntu 26.04 host</td>
+<td>Pulled from ghcr.io and started with docker-compose.image.yml: health, OpenAPI version, login, wrong password, protected route with and without token, MCP SDK import</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>Windows 11 Pro (native, Intel N100 mini PC, no Docker)</td>
+<td>Python 3.12.10: install, ruff, import and OpenAPI check, no database</td>
+<td>Pass</td>
+</tr>
+</tbody>
+</table>
+<p>Not verified:</p>
+<ul>
+<li>Windows 11 on arm64. <code>psycopg[binary]</code> has no wheel for Windows on arm64, so the install fails. It is not in CI.</li>
+<li>Docker Desktop on Windows. The mini PC used for the native check has virtualization disabled in its firmware.</li>
+<li>A native run of the application and of the full test suite on Windows. They need PostgreSQL with pgvector, and this check did not install a Windows build of it.</li>
+<li>The full test suite on the Windows and macOS runners of GitHub Actions.</li>
+<li>The MCP server with any client other than the official MCP SDK client.</li>
+</ul>
+<h2 id="ai-platforms">AI platforms</h2>
+<p>Two ways connect an AI platform to the API.</p>
+<p><strong>MCP server (stdio).</strong> The package <code>verbatix_agents_mcp</code> is a thin client of the REST API. Install it next to the API source and set the API address and credentials in the client configuration:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pip</span> install <span class="at">-e</span> <span class="st">&quot;.[mcp]&quot;</span>    <span class="co"># adds the console script verbatix-agents-mcp</span></span></code></pre></div>
+<div class="sourceCode" id="cb9"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;mcpServers&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;verbatix-agents&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;command&quot;</span><span class="fu">:</span> <span class="st">&quot;verbatix-agents-mcp&quot;</span><span class="fu">,</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;args&quot;</span><span class="fu">:</span> <span class="ot">[]</span><span class="fu">,</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;env&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>        <span class="dt">&quot;VERBATIX_API_URL&quot;</span><span class="fu">:</span> <span class="st">&quot;http://localhost:8000&quot;</span><span class="fu">,</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>        <span class="dt">&quot;VERBATIX_API_EMAIL&quot;</span><span class="fu">:</span> <span class="st">&quot;(contact through GitHub issues)&quot;</span><span class="fu">,</span></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>        <span class="dt">&quot;VERBATIX_API_PASSWORD&quot;</span><span class="fu">:</span> <span class="st">&quot;&lt;password&gt;&quot;</span></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>      <span class="fu">}</span></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>    <span class="fu">}</span></span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">}</span></span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<p>Use <code>VERBATIX_API_TOKEN</code> (a Bearer token from <code>POST /api/auth/login</code>) instead of email and password if you prefer. Use the full path to the script if it is not on the <code>PATH</code> of the client (Windows: <code>.venv\Scripts\verbatix-agents-mcp.exe</code>). The role of that user limits every tool: a viewer cannot start runs. Create a dedicated user for the AI client.</p>
+<p>Tools: <code>list_agents</code>, <code>get_agent</code>, <code>run_agent</code>, <code>get_run</code>, <code>list_run_events</code>, <code>list_runs</code>, <code>list_workflows</code>, <code>run_workflow</code>, <code>get_workflow_run</code>, <code>list_collections</code>, <code>search_documents</code>, <code>list_pending_approvals</code>, <code>get_eval_results</code>.</p>
+<p><strong>OpenAPI.</strong> The API serves its specification at <code>/openapi.json</code>. Any platform that imports OpenAPI actions or HTTP tools can use it. See <a href="https://github.com/obywans/verbatix-agentic-platform/blob/main/docs/AI_PLATFORMS.md">docs/AI_PLATFORMS.md</a>.</p>
+<h2 id="providers">Providers</h2>
+<table>
+<thead>
+<tr>
+<th>Provider</th>
+<th>Value</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Anthropic API</td>
+<td><code>anthropic</code></td>
+<td>needs <code>ANTHROPIC_API_KEY</code>; the agent's <code>model</code> is passed through unchanged</td>
+</tr>
+<tr>
+<td>Ollama</td>
+<td><code>ollama</code></td>
+<td><code>OLLAMA_BASE_URL</code> (from a container: <code>http://host.docker.internal:11434</code>, already set in <code>.env.example</code>); use a model that supports tool calling; see Known limitations for what was observed</td>
+</tr>
+<tr>
+<td>Test provider</td>
+<td><code>test</code></td>
+<td>deterministic, NOT a language model; needs <code>ENABLE_TEST_PROVIDER=true</code>; for tests and demos only</td>
+</tr>
+</tbody>
+</table>
+<p>Embeddings use fastembed (<code>BAAI/bge-small-en-v1.5</code>, 384 dimensions, local CPU, no key). To plug in another embedding provider implement <code>embed(texts) -&gt; list[list[float]]</code> in <code>app/embeddings.py</code>; the pgvector column is fixed at 384 dimensions, so another dimension needs a migration and a re-index.</p>
+<h2 id="example">Example</h2>
+<div class="sourceCode" id="cb10"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="va">TOKEN</span><span class="op">=</span><span class="va">$(</span><span class="ex">curl</span> <span class="at">-s</span> localhost:8000/api/auth/login <span class="at">-H</span> <span class="st">&#39;content-type: application/json&#39;</span> <span class="dt">\</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">-d</span> <span class="st">&#39;{&quot;email&quot;:&quot;(contact through GitHub issues)&quot;,&quot;password&quot;:&quot;...&quot;}&#39;</span> <span class="kw">|</span> <span class="ex">jq</span> <span class="at">-r</span> .access_token<span class="va">)</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-s</span> localhost:8000/api/agents <span class="at">-H</span> <span class="st">&quot;authorization: Bearer </span><span class="va">$TOKEN</span><span class="st">&quot;</span> <span class="at">-H</span> <span class="st">&#39;content-type: application/json&#39;</span> <span class="at">-d</span> <span class="st">&#39;{</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="st">  &quot;name&quot;: &quot;analyst&quot;, &quot;instructions&quot;: &quot;Answer from the handbook and cite chunks.&quot;,</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="st">  &quot;provider&quot;: &quot;ollama&quot;, &quot;model&quot;: &quot;&lt;a tool-capable model you pulled&gt;&quot;,</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="st">  &quot;allowed_tools&quot;: [&quot;doc_search&quot;, &quot;calculator&quot;], &quot;allowed_collections&quot;: [&quot;handbook&quot;],</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="st">  &quot;max_steps&quot;: 6, &quot;timeout_seconds&quot;: 120 }&#39;</span></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-s</span> localhost:8000/api/agents/1/runs <span class="at">-H</span> <span class="st">&quot;authorization: Bearer </span><span class="va">$TOKEN</span><span class="st">&quot;</span> <span class="at">-H</span> <span class="st">&#39;content-type: application/json&#39;</span> <span class="dt">\</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">-d</span> <span class="st">&#39;{&quot;input&quot;: &quot;How many remote days are allowed per week?&quot;}&#39;</span>   <span class="co"># 202, then poll GET /api/runs/1 and /api/runs/1/events</span></span></code></pre></div>
+<h2 id="mcp">MCP</h2>
+<p><code>POST /api/mcp-servers</code> (admin) registers a stdio server (<code>command</code> must be in <code>MCP_ALLOWED_COMMANDS</code>). <code>POST /api/mcp-servers/{id}/discover</code> starts it, lists its tools and stores them with their JSON Schemas. The repo ships a minimal server (<code>python -m app.mcp_demo_server</code>, tools <code>word_count</code> and <code>reverse</code>) used by the tests and the compose verification. The client uses the official <code>mcp</code> Python SDK and starts one server process per call.</p>
+<h2 id="tests">Tests</h2>
+<div class="sourceCode" id="cb11"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> run <span class="at">-d</span> <span class="at">--name</span> opa-testdb <span class="at">-e</span> POSTGRES_USER=test <span class="at">-e</span> POSTGRES_PASSWORD=test <span class="at">-e</span> POSTGRES_DB=opa_test <span class="at">-p</span> 5434:5432 pgvector/pgvector:pg16</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">DATABASE_URL</span><span class="op">=</span>postgresql+psycopg://test:test@localhost:5434/opa_test <span class="va">SECRET_KEY</span><span class="op">=</span><span class="va">$(</span><span class="ex">openssl</span> rand <span class="at">-hex</span> 32<span class="va">)</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="ex">ruff</span> check . <span class="kw">&amp;&amp;</span> <span class="ex">pytest</span> <span class="at">-q</span></span></code></pre></div>
+<p>Tests run against real PostgreSQL with pgvector (schema built by the Alembic migration), the real fastembed model (downloaded on first run) and real MCP stdio subprocesses. The first run downloads about 70 MB. See <a href="https://github.com/obywans/verbatix-agentic-platform/blob/main/docs/VERIFICATION.md">docs/VERIFICATION.md</a> for what was run and what the output was.</p>
+<h2 id="security-notes">Security notes</h2>
+<ul>
+<li>Passwords use bcrypt, tokens are HS256 JWTs. The role is read from the database on every request.</li>
+<li>An admin who registers an MCP stdio server chooses a command that runs as the API user (for example <code>python -c ...</code>). Keep <code>MCP_ALLOWED_COMMANDS</code> tight and give the admin role to few people. Third-party MCP tools default to <code>requires_approval=true</code>.</li>
+<li><code>http_get</code> has no private-address filter beyond the domain allowlist. Do not allowlist a domain that resolves to an internal address.</li>
+<li>The MCP server cannot decide approvals, create or delete agents, manage users or MCP servers, or change tool flags. An AI client can start runs and read data only. Human approval steps stay with humans in the UI or the REST API. The server never prints the password or token. Details: <a href="https://github.com/obywans/verbatix-agentic-platform/blob/main/docs/AI_PLATFORMS.md">docs/AI_PLATFORMS.md</a>.</li>
+<li>All UI output is written with <code>textContent</code>, so agent and tool output cannot inject markup.</li>
+</ul>
+<h2 id="known-limitations">Known limitations</h2>
+<ul>
+<li><strong>Small local models are unreliable with the tool loop.</strong> The Ollama adapter was verified against a live Ollama (0.40.22) with <code>qwen2.5:3b</code>, <code>qwen2.5:1.5b</code> and <code>llama3.2:1b</code>, through all four scenarios (RAG with <code>doc_search</code>, <code>http_get</code> and <code>calculator</code>, a denied call, a workflow with an approval step). Calculator and <code>http_get</code> calls worked on both Qwen models; RAG worked in some runs of <code>qwen2.5:3b</code> only (it often invents the optional <code>collection</code> argument; since 0.2.2 the platform ignores that argument when the agent has one collection, and still denies it when the agent has several); <code>llama3.2:1b</code> writes tool calls as text and the platform sees no call. A run is <code>succeeded</code> even when the model's answer is wrong or empty. Models do not reliably copy citations into the final answer; the tool output always carries them. Figures and raw output: docs/VERIFICATION.md, section "End-to-end with a local model".</li>
+<li>The Anthropic adapter was <strong>not</strong> run against the live API (no key); it is tested only against a fake HTTP server that follows the wire format.</li>
+<li>A call to a tool outside an agent's allowlist, caused by a real model, was <strong>not</strong> observed: the models only used the tools they were offered. That denial is covered by tests and the deterministic test provider; real models did cause denials for a domain outside the allowlist and a collection outside the grant.</li>
+<li>MCP was verified against the server in this repo, using the real protocol through the official SDK. It was not run against a third-party reference server.</li>
+<li>MCP transport is stdio only. There is no connection pooling.</li>
+<li>The MCP server of this repo (<code>verbatix_agents_mcp</code>) has no hosted endpoint: it runs on the machine of the AI client and needs network access to the API. It was tested only with the official Python SDK client, not with a specific AI product. A client that starts a run cannot approve it: runs with approval gates stay in <code>waiting_approval</code> until a human decides.</li>
+<li>The multi-architecture image workflow and the Windows and macOS CI jobs were written but not run before the release. The image was built and run on arm64 only.</li>
+<li>Execution uses an in-process thread pool: single API instance only. A hard crash marks in-flight runs and workflows as failed (<code>interrupted by server restart</code>); workflows can then be resumed. A graceful stop waits for in-flight work.</li>
+<li>The time limit is checked between steps and after each model reply. A tool call already in progress is bounded only by its own timeout (<code>http_get</code>, MCP).</li>
+<li>Token usage is counted, not priced. The test provider reports word counts, not tokens.</li>
+<li>No separation of duties: an approver who also started a run can approve it.</li>
+<li>Authorization is per collection, not per document. Tokens cannot be revoked before they expire.</li>
+<li>The UI is minimal: it monitors, approves and starts runs. Agents, workflows and eval cases are managed through the API.</li>
+<li>The GitHub Actions workflow (ruff, migrations check, pytest) has run on GitHub after the first push. <code>docs/VERIFICATION.md</code> records the state before that push.</li>
+</ul>
+<h2 id="contact">Contact</h2>
+<p>Author: Hudisteanu Marius</p>
+<p>(contact through GitHub issues)</p>
+
+</article></div></main>
+<footer>Licence: MIT License. Source and issues: <a href="https://github.com/obywans/verbatix-agentic-platform">github.com/obywans/verbatix-agentic-platform</a>. Published by <a href="https://github.com/obywans">obywans</a>.</footer>
+</body></html>
