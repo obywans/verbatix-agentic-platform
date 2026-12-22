@@ -102,8 +102,7 @@ docker compose -f docker-compose.image.yml up -d --wait
 Invoke-RestMethod http://localhost:8000/health
 ```
 
-To build the image yourself, use `docker compose up -d --build --wait` as shown above. The published image appears after the owner pushes a release tag.
-
+To build the image yourself, use `docker compose up -d --build --wait` as shown above.
 Run from source (needs Python 3.12 and PostgreSQL 16 with pgvector):
 
 ```bash
@@ -122,7 +121,7 @@ Then copy `.env.example` to `.env`, edit the values, run `alembic upgrade head` 
 
 ### Verified platforms
 
-Checked on 2026-12-14 for version 0.2.4. The CI results come from GitHub Actions on every push.
+Rows marked "GitHub Actions" were checked on 2026-12-22 with version 0.3.0. The other rows were checked on 2026-12-14 with version 0.2.4. CI runs on every push.
 
 | Platform | What was checked | Result |
 |---|---|---|
@@ -229,7 +228,6 @@ Tests run against real PostgreSQL with pgvector (schema built by the Alembic mig
 - MCP was verified against the server in this repo, using the real protocol through the official SDK. It was not run against a third-party reference server.
 - MCP transport is stdio only. There is no connection pooling.
 - The MCP server of this repo (`verbatix_agents_mcp`) has no hosted endpoint: it runs on the machine of the AI client and needs network access to the API. It was tested only with the official Python SDK client, not with a specific AI product. A client that starts a run cannot approve it: runs with approval gates stay in `waiting_approval` until a human decides.
-- The multi-architecture image workflow and the Windows and macOS CI jobs were written but not run before the release. The image was built and run on arm64 only.
 - Execution uses an in-process thread pool: single API instance only. A hard crash marks in-flight runs and workflows as failed (`interrupted by server restart`); workflows can then be resumed. A graceful stop waits for in-flight work.
 - The time limit is checked between steps and after each model reply. A tool call already in progress is bounded only by its own timeout (`http_get`, MCP).
 - Token usage is counted, not priced. The test provider reports word counts, not tokens.
