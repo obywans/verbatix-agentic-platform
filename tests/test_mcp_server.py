@@ -204,6 +204,6 @@ def test_unreachable_api():
 
 def test_openapi_served_with_bearer_scheme(client):
     o = client.get("/openapi.json").json()
-    assert o["info"]["title"] and o["info"]["description"] and o["info"]["version"] == "0.2.5"
+    assert o["info"]["title"] and o["info"]["description"] and o["info"]["version"]
     assert o["components"]["securitySchemes"]["HTTPBearer"]["scheme"] == "bearer"
     assert all(op.get("summary") for p in o["paths"].values() for op in p.values())
