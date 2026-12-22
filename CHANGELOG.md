@@ -2,6 +2,18 @@
 
 Versioning follows Semantic Versioning. Each release lists what changed and what was verified.
 
+## 0.3.0 - 2026-12-22
+
+### Changed
+- CI workflows updated to actions/checkout v7, actions/setup-python v7 and actions/cache v6.
+
+### Added
+- Workflow that rebuilds the project page from the README (always builds from the default branch; release events use the tag).
+- README "In plain words" section (English).
+
+### Fixed
+- Pages generator line lengths.
+
 ## 0.2.5 - 2026-12-15
 
 ### Changed
