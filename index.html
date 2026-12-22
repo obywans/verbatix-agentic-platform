@@ -113,8 +113,7 @@ a:focus-visible,.btn:focus-visible{outline:3px solid #ffbf47;outline-offset:2px}
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="fu">Copy-Item</span> <span class="op">.</span><span class="fu">env</span><span class="op">.</span><span class="fu">example</span> <span class="op">.</span><span class="fu">env</span>    <span class="co"># set POSTGRES_PASSWORD, SECRET_KEY, BOOTSTRAP_ADMIN_* to real values</span></span>
 <span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>docker compose <span class="op">-</span>f docker-compose<span class="op">.</span><span class="fu">image</span><span class="op">.</span><span class="fu">yml</span> up <span class="op">-</span>d <span class="op">--</span>wait</span>
 <span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="fu">Invoke-RestMethod</span> http<span class="op">://</span>localhost<span class="op">:</span><span class="dv">8000</span><span class="op">/</span>health</span></code></pre></div>
-<p>To build the image yourself, use <code>docker compose up -d --build --wait</code> as shown above. The published image appears after the owner pushes a release tag.</p>
-<p>Run from source (needs Python 3.12 and PostgreSQL 16 with pgvector):</p>
+<p>To build the image yourself, use <code>docker compose up -d --build --wait</code> as shown above. Run from source (needs Python 3.12 and PostgreSQL 16 with pgvector):</p>
 <div class="sourceCode" id="cb6"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Linux, macOS</span></span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python3.12</span> <span class="at">-m</span> venv .venv <span class="kw">&amp;&amp;</span> <span class="bu">source</span> .venv/bin/activate</span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="ex">pip</span> install <span class="at">-e</span> <span class="st">&quot;.[dev]&quot;</span></span></code></pre></div>
@@ -123,7 +122,7 @@ a:focus-visible,.btn:focus-visible{outline:3px solid #ffbf47;outline-offset:2px}
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>pip install <span class="op">-</span>e <span class="st">&quot;.[dev]&quot;</span></span></code></pre></div>
 <p>Then copy <code>.env.example</code> to <code>.env</code>, edit the values, run <code>alembic upgrade head</code> and <code>uvicorn app.main:app</code>. The CI workflow installs the package and runs lint and an import check on Ubuntu (22.04, 24.04, 26.04, and 24.04 on arm64), Windows Server (2022, 2025) and macOS 15 on Intel. A separate workflow (<code>.github/workflows/macos-arm-weekly.yml</code>) runs the same check on macOS 15 on arm64 once a week. The full test suite runs on Ubuntu 24.04 only (x86_64 and arm64).</p>
 <h3 id="verified-platforms">Verified platforms</h3>
-<p>Checked on 2026-12-14 for version 0.2.4. The CI results come from GitHub Actions on every push.</p>
+<p>Rows marked "GitHub Actions" were checked on 2026-12-22 with version 0.3.0. The other rows were checked on 2026-12-14 with version 0.2.4. CI runs on every push.</p>
 <table>
 <thead>
 <tr>
@@ -264,7 +263,6 @@ a:focus-visible,.btn:focus-visible{outline:3px solid #ffbf47;outline-offset:2px}
 <li>MCP was verified against the server in this repo, using the real protocol through the official SDK. It was not run against a third-party reference server.</li>
 <li>MCP transport is stdio only. There is no connection pooling.</li>
 <li>The MCP server of this repo (<code>verbatix_agents_mcp</code>) has no hosted endpoint: it runs on the machine of the AI client and needs network access to the API. It was tested only with the official Python SDK client, not with a specific AI product. A client that starts a run cannot approve it: runs with approval gates stay in <code>waiting_approval</code> until a human decides.</li>
-<li>The multi-architecture image workflow and the Windows and macOS CI jobs were written but not run before the release. The image was built and run on arm64 only.</li>
 <li>Execution uses an in-process thread pool: single API instance only. A hard crash marks in-flight runs and workflows as failed (<code>interrupted by server restart</code>); workflows can then be resumed. A graceful stop waits for in-flight work.</li>
 <li>The time limit is checked between steps and after each model reply. A tool call already in progress is bounded only by its own timeout (<code>http_get</code>, MCP).</li>
 <li>Token usage is counted, not priced. The test provider reports word counts, not tokens.</li>
