@@ -2,6 +2,14 @@
 
 Versioning follows Semantic Versioning. Each release lists what changed and what was verified.
 
+## 0.3.2 - 2026-12-30
+
+### Changed
+- The Docker image is rebuilt with the current dependencies, among them FastAPI 0.170.4, MCP SDK 2.4.1 and psycopg 3.3.11. The application code does not change, except for the version number.
+
+### Known issue
+- `pip-audit` reports CVE-2026-137940 in Pillow 13.0.0, which FastEmbed installs. The fault is in Pillow's ImageMath module, which neither this project nor FastEmbed uses. On 2026-12-30 there is no fixed version of Pillow.
+
 ## 0.3.1 - 2026-12-22
 
 ### Fixed
