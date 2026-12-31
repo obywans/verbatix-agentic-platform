@@ -2,9 +2,11 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Verbatix Agentic Platform | obywans</title>
 <meta name="description" content="Agent orchestration platform with explicit tool permissions, MCP, pgvector RAG, workflows, human approval, run logs and evaluations.">
+<link rel="canonical" href="https://obywans.github.io/verbatix-agentic-platform/"><link rel="icon" href="https://obywans.github.io/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website"><meta property="og:url" content="https://obywans.github.io/verbatix-agentic-platform/"><meta property="og:image" content="https://obywans.github.io/img/verbatix-agentic-platform.jpg">
 <meta property="og:title" content="Verbatix Agentic Platform"><meta property="og:description" content="Agent orchestration platform with explicit tool permissions, MCP, pgvector RAG, workflows, human approval, run logs and evaluations.">
 <style>
-:root{--bg:#f7f8fa;--card:#fff;--ink:#1d2733;--mut:#5b6b7b;--acc:#1f6feb;--line:#dde3ea;--code:#eef1f5}
+:root{--bg:#f7f8fa;--card:#fff;--ink:#1d2733;--mut:#5b6b7b;--acc:#1a5fd0;--line:#dde3ea;--code:#eef1f5}
 @media(prefers-color-scheme:dark){:root{--bg:#0e1621;--card:#16212e;--ink:#e6edf3;--mut:#9fb0c0;--acc:#58a6ff;--line:#26384a;--code:#0b121b}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);
 font:16px/1.65 system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
@@ -13,12 +15,12 @@ a{color:var(--acc)}header{background:linear-gradient(135deg,#0f2b46,#1f4e79);col
 .btn{display:inline-block;margin:0 10px 10px 0;padding:10px 18px;border-radius:6px;background:#fff;color:#0f2b46;text-decoration:none;font-weight:600}
 .btn.alt{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.6)}
 main{padding:28px 20px 40px}article{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 28px 24px}
-article img{max-width:100%;height:auto}pre,code{background:var(--code);border-radius:4px}
+article{overflow-wrap:anywhere}pre,table{overflow-wrap:normal}article img{max-width:100%;height:auto}pre,code{background:var(--code);border-radius:4px}
 code{padding:2px 5px;font-size:.92em}pre{padding:14px;overflow:auto}pre code{padding:0}
-table{border-collapse:collapse;display:block;overflow:auto;max-width:100%}th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+.scroll{overflow:auto;max-width:100%;margin:1em 0}table{border-collapse:collapse}th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
 h2,h3{margin-top:1.8em}blockquote{margin:1em 0;padding:.2em 1em;border-left:4px solid var(--acc);color:var(--mut)}
 footer{max-width:860px;margin:0 auto;padding:0 20px 40px;color:var(--mut);font-size:.9rem}
-a:focus-visible,.btn:focus-visible{outline:3px solid #ffbf47;outline-offset:2px}
+a:focus-visible,pre:focus-visible,.scroll:focus-visible{outline:3px solid #ffbf47;outline-offset:2px}
 </style></head><body>
 <header><div class="wrap"><h1 class="t">Verbatix Agentic Platform</h1><p class="tag">Agent orchestration platform with explicit tool permissions, MCP, pgvector RAG, workflows, human approval, run logs and evaluations.</p>
 <a class="btn" href="https://github.com/obywans/verbatix-agentic-platform">View on GitHub</a><a class="btn alt" href="https://github.com/obywans/verbatix-agentic-platform/releases/latest">Latest release</a>
@@ -34,22 +36,7 @@ a:focus-visible,.btn:focus-visible{outline:3px solid #ffbf47;outline-offset:2px}
 <p><strong>Can I use it?</strong> No. It is a server program for professionals. Look at the pictures to see how it works.</p>
 <p>New to these words? A short glossary (repository, open source, plugin, Docker and more) is on <a href="https://obywans.github.io/">https://obywans.github.io/</a></p>
 <h2 id="architecture">Architecture</h2>
-<pre class="mermaid"><code>flowchart LR
-    UI[Browser UI&lt;br/&gt;HTML + vanilla JS] --&gt;|JWT bearer| API
-    subgraph API[FastAPI app]
-      AUTH[Auth + roles&lt;br/&gt;admin / operator / approver / viewer]
-      ROUTES[REST routers]
-      ENGINE[Engine: tool-calling loop,&lt;br/&gt;approvals, timeouts, workflows]
-      TOOLS[Tool registry&lt;br/&gt;JSON Schema validation + allowlists]
-    end
-    ROUTES --&gt; ENGINE --&gt; TOOLS
-    ENGINE --&gt;|SQLAlchemy 2| PG[(PostgreSQL 16 + pgvector)]
-    TOOLS --&gt;|doc_search| PG
-    TOOLS --&gt;|allowlisted domains| WEB[(HTTP GET)]
-    TOOLS --&gt;|stdio| MCP[MCP servers]
-    TOOLS --&gt;|fastembed, local CPU| EMB[Embedding model]
-    ENGINE --&gt;|provider interface| LLM[(Anthropic API / Ollama)]
-    MIG[Alembic migrations] --&gt; PG</code></pre>
+<p><a href="https://github.com/obywans/verbatix-agentic-platform#readme">See the diagram on GitHub</a></p>
 <h2 id="concepts">Concepts</h2>
 <ul>
 <li><strong>Agent</strong>: name, instructions, provider, model, <code>allowed_tools</code>, <code>allowed_collections</code>, <code>max_steps</code>, <code>timeout_seconds</code>.</li>
@@ -61,7 +48,7 @@ a:focus-visible,.btn:focus-visible{outline:3px solid #ffbf47;outline-offset:2px}
 <li><strong>Evals</strong>: per-agent cases with checkable criteria (<code>contains</code>, <code>not_contains</code>, <code>regex</code>, <code>tool_used</code>, <code>tool_not_used</code>, <code>max_steps</code>). A case also needs the run to succeed. Results give success rate, average latency and token totals.</li>
 </ul>
 <h3 id="roles">Roles</h3>
-<table>
+<div class="scroll"><table>
 <thead>
 <tr>
 <th>Role</th>
@@ -86,7 +73,7 @@ a:focus-visible,.btn:focus-visible{outline:3px solid #ffbf47;outline-offset:2px}
 <td>everything, plus users, MCP servers, tool <code>requires_approval</code> flags, agent deletion</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Errors: 401 missing or invalid token, 403 role not allowed, 404 unknown object, 409 conflict (duplicate name, approval already decided, workflow not resumable), 422 invalid input.</p>
 <h2 id="run-with-docker-compose">Run with Docker Compose</h2>
 <div class="sourceCode" id="cb2"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> .env.example .env    <span class="co"># set POSTGRES_PASSWORD, SECRET_KEY, BOOTSTRAP_ADMIN_* to real values</span></span>
@@ -123,7 +110,7 @@ a:focus-visible,.btn:focus-visible{outline:3px solid #ffbf47;outline-offset:2px}
 <p>Then copy <code>.env.example</code> to <code>.env</code>, edit the values, run <code>alembic upgrade head</code> and <code>uvicorn app.main:app</code>. The CI workflow installs the package and runs lint and an import check on Ubuntu (22.04, 24.04, 26.04, and 24.04 on arm64), Windows Server (2022, 2025) and macOS 15 on Intel. A separate workflow (<code>.github/workflows/macos-arm-weekly.yml</code>) runs the same check on macOS 15 on arm64 once a week. The full test suite runs on Ubuntu 24.04 only (x86_64 and arm64).</p>
 <h3 id="verified-platforms">Verified platforms</h3>
 <p>Rows marked "GitHub Actions" were checked on 2026-12-22 with version 0.3.0. The other rows were checked on 2026-12-14 with version 0.2.4. CI runs on every push.</p>
-<table>
+<div class="scroll"><table>
 <thead>
 <tr>
 <th>Platform</th>
@@ -173,7 +160,7 @@ a:focus-visible,.btn:focus-visible{outline:3px solid #ffbf47;outline-offset:2px}
 <td>Pass</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Not verified:</p>
 <ul>
 <li>Windows 11 on arm64. <code>psycopg[binary]</code> has no wheel for Windows on arm64, so the install fails. It is not in CI.</li>
@@ -203,7 +190,7 @@ a:focus-visible,.btn:focus-visible{outline:3px solid #ffbf47;outline-offset:2px}
 <p>Tools: <code>list_agents</code>, <code>get_agent</code>, <code>run_agent</code>, <code>get_run</code>, <code>list_run_events</code>, <code>list_runs</code>, <code>list_workflows</code>, <code>run_workflow</code>, <code>get_workflow_run</code>, <code>list_collections</code>, <code>search_documents</code>, <code>list_pending_approvals</code>, <code>get_eval_results</code>.</p>
 <p><strong>OpenAPI.</strong> The API serves its specification at <code>/openapi.json</code>. Any platform that imports OpenAPI actions or HTTP tools can use it. See <a href="https://github.com/obywans/verbatix-agentic-platform/blob/main/docs/AI_PLATFORMS.md">docs/AI_PLATFORMS.md</a>.</p>
 <h2 id="providers">Providers</h2>
-<table>
+<div class="scroll"><table>
 <thead>
 <tr>
 <th>Provider</th>
@@ -228,7 +215,7 @@ a:focus-visible,.btn:focus-visible{outline:3px solid #ffbf47;outline-offset:2px}
 <td>deterministic, NOT a language model; needs <code>ENABLE_TEST_PROVIDER=true</code>; for tests and demos only</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Embeddings use fastembed (<code>BAAI/bge-small-en-v1.5</code>, 384 dimensions, local CPU, no key). To plug in another embedding provider implement <code>embed(texts) -&gt; list[list[float]]</code> in <code>app/embeddings.py</code>; the pgvector column is fixed at 384 dimensions, so another dimension needs a migration and a re-index.</p>
 <h2 id="example">Example</h2>
 <div class="sourceCode" id="cb10"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="va">TOKEN</span><span class="op">=</span><span class="va">$(</span><span class="ex">curl</span> <span class="at">-s</span> localhost:8000/api/auth/login <span class="at">-H</span> <span class="st">&#39;content-type: application/json&#39;</span> <span class="dt">\</span></span>
@@ -279,4 +266,7 @@ a:focus-visible,.btn:focus-visible{outline:3px solid #ffbf47;outline-offset:2px}
 <footer>Licence: MIT License. Source and issues:
 <a href="https://github.com/obywans/verbatix-agentic-platform">github.com/obywans/verbatix-agentic-platform</a>.
 Published by <a href="https://github.com/obywans">obywans</a>.</footer>
+<script>function stops(){document.querySelectorAll("pre,.scroll").forEach(function(e){
+if(e.scrollWidth>e.clientWidth)e.tabIndex=0;else e.removeAttribute("tabindex")})}
+stops();addEventListener("resize",stops);addEventListener("load",stops)</script>
 </body></html>
